@@ -99,12 +99,12 @@
   .box{background:var(--card);border:2.5px solid;border-radius:6px;margin-bottom:16px;overflow:hidden}
   .hd{color:#fff;font-weight:700;font-size:17px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
   .hd small{font-size:12px;font-weight:500;opacity:.92}
-  .box-cal{border-color:#222}.box-cal .hd{background:#222}
-  html.dark .box-cal{border-color:#52525b}.box-cal .hd{background:#27272a}
-  .box-el{border-color:#d64522}.box-el .hd{background:#d64522}
+  /* 區塊配色（2026-12-19 醫師選：班表、留言同深灰，缺料霧藍綠；缺料不用警示紅） */
+  .box-cal{border-color:#3a3a3e}.box-cal .hd{background:#3a3a3e}
+  .box-el{border-color:#3d6b6f}.box-el .hd{background:#3d6b6f}
   .box-msg{border-color:#2c6ddb}.box-msg .hd{background:#2c6ddb}
   .box-zx{border-color:#6b4ce6}.box-zx .hd{background:#6b4ce6}
-  .box-sh{border-color:#0d7680}.box-sh .hd{background:#0d7680}
+  .box-sh{border-color:#3a3a3e}.box-sh .hd{background:#3a3a3e}
   .box-ok{border-color:#2e9e3e}.box-ok .hd{background:#2e9e3e}
   .box-todo{border-color:#2c6ddb}.box-todo .hd{background:#2c6ddb}
 
@@ -131,9 +131,11 @@
   /* 缺料快報（直接展開＋君悅／柏亞／醫師工具箱＋自訂輸入） */
   .el-short-row{
     display:flex;justify-content:space-between;align-items:center;gap:10px;
-    padding:9px 14px;border-top:1px solid var(--line);background:var(--red-bg);
+    padding:9px 14px;border-top:1px solid var(--line);background:var(--soft);
   }
   .el-short-row:first-child{border-top:none}
+  .el-short-row .pill.p-red{background:#f6ead0;color:#7a5a12}
+  html.dark .el-short-row .pill.p-red{background:#5a4a2a;color:#f3d9a4}
   .el-panel{padding:11px 13px;border-top:1px solid var(--line);background:var(--card)}
   .el-loc-tabs{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:6px;margin-bottom:10px}
   .el-group-label{font-size:12px;font-weight:700;color:var(--muted);margin:8px 0 6px}
@@ -425,7 +427,7 @@
 // 資料在找牙套網頁同一個 Google 程式（?api=1&z=…）；網址 z= 決定身分（謝醫師／紫弦）。GitHub 只放這個外殼，不放資料。
 // 改這個檔要改 VER（手機會自動換新版）。
 const API = 'https://script.google.com/macros/s/AKfycby8MsLEAkGO_SRgHMQFzlC0l-1leYhMgbVq7SzHGZt1dJY9hLu-wJzJ3oZNEySo6T2V/exec';
-const VER = '2026-12-19i';
+const VER = '2026-12-19j';
 const SAVE = 'zxData';
 const DEMO = new URLSearchParams(location.search).has('demo');  // 試色用：?demo=1 假資料，不連 Google、不用密碼（&who=紫弦 看紫弦畫面）
 let KEY = DEMO ? '' : (new URLSearchParams(location.search).get('z') || '');
