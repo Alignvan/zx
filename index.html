@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>跟診板</title>
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="apple-mobile-web-app-title" content="跟診板">
+<style>
+  :root{
+    --bg:#f4f4f6;--card:#ffffff;--text:#222222;--sub:#666666;--muted:#8e8e93;--line:#e8e8ed;--soft:#f0f0f4;
+    --jy:#2c6ddb;--jy-bg:#e5efff;--jy-txt:#1547a3;
+    --by:#d96b08;--by-bg:#ffeedb;--by-txt:#9e4700;
+    --tb:#0f766e;--tb-bg:#e2f5f3;--tb-txt:#0b5c56;
+    --ot:#636366;--ot-bg:#ededf0;--ot-txt:#48484a;
+    --red:#d61a1a;--red-bg:#fdecec;--red-bd:#f5b5b5;
+    --green:#248a3d;--green-bg:#eaf7ed;--green-bd:#a8dfb6;
+    --purple:#6b4ce6;--purple-bg:#f1edff;
+    --teal:#0d7680;--teal-bg:#e5f5f7;--teal-txt:#095860;
+    --pink:#c23b7a;--pink-bg:#fdebf3;--pink-txt:#9a245b;
+  }
+  html.dark{
+    --bg:#111113;--card:#1c1c1e;--text:#f2f2f7;--sub:#b8b8c0;--muted:#8e8e93;--line:#323236;--soft:#2a2a2e;
+    --jy:#5c94ff;--jy-bg:#1a2d52;--jy-txt:#b3d1ff;
+    --by:#ff9b42;--by-bg:#42260b;--by-txt:#ffd0a3;
+    --tb:#2dd4bf;--tb-bg:#123835;--tb-txt:#99f6e4;
+    --ot:#a1a1aa;--ot-bg:#2c2c30;--ot-txt:#d4d4d8;
+    --red:#ff6b6b;--red-bg:#421818;--red-bd:#7a2e2e;
+    --green:#30d158;--green-bg:#14361d;--green-bd:#266637;
+    --purple:#9d85ff;--purple-bg:#29214a;
+    --teal:#38b6c4;--teal-bg:#123338;--teal-txt:#8ce3ed;
+    --pink:#ff7eb8;--pink-bg:#42182d;--pink-txt:#ffb3d5;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  body{
+    font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif;
+    margin:0;background:var(--bg);color:var(--text);line-height:1.45;padding-bottom:52px;
+  }
+
+  /* 頂部雛形比較列（正式版不會出現） */
+  .demo-bar{
+    position:sticky;top:0;z-index:50;
+    background:#18181b;color:#fff;padding:9px 10px;border-bottom:1px solid #333;
+    box-shadow:0 2px 10px rgba(0,0,0,.2);
+  }
+  .demo-inner{max-width:540px;margin:0 auto;display:flex;flex-direction:column;gap:7px}
+  .demo-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:#b5b5bd}
+  .demo-tools{display:flex;gap:6px}
+  .demo-mini{
+    background:#2c2c32;color:#e4e4e7;border:1px solid #444;border-radius:4px;
+    padding:4px 9px;font-size:12px;cursor:pointer;font-family:inherit;
+  }
+  .demo-tabs{display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:5px}
+  .demo-tab{
+    border:2px solid #3f3f46;background:#27272a;color:#d4d4d8;border-radius:5px;
+    padding:8px 6px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:.15s;line-height:1.2;
+  }
+  .demo-tab small{font-size:10px;font-weight:500;opacity:.8}
+  .demo-tab.active.zx{background:#2c6ddb;border-color:#6ea2ff;color:#fff}
+  .demo-tab.active.dr{background:#6b4ce6;border-color:#b29eff;color:#fff}
+  .demo-tab.active.sh{background:#0d7680;border-color:#53d2df;color:#fff}
+  .badge-dot{background:#ff453a;color:#fff;font-size:10px;font-weight:700;padding:0 5px;border-radius:4px;margin-left:4px}
+
+  .who-bar{
+    background:var(--teal-bg);border:2px solid var(--teal);border-radius:5px;
+    padding:9px 11px;margin-bottom:12px;
+  }
+  .who-title{font-size:12px;font-weight:700;color:var(--teal-txt);margin-bottom:6px;line-height:1.4}
+  .who-btns{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .who-btn{
+    padding:8px;border-radius:4px;border:2px solid var(--line);background:var(--card);
+    color:var(--sub);font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;
+  }
+  .who-btn.on.u-zx{border-color:var(--pink);background:var(--pink-bg);color:var(--pink-txt)}
+  .who-btn.on.u-dr{border-color:var(--purple);background:var(--purple-bg);color:var(--purple)}
+
+  .wrap{max-width:540px;margin:0 auto;padding:12px}
+  .head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:10px}
+  h1{font-size:21px;margin:3px 0 2px}
+  .upd{font-size:12px;color:var(--muted);text-align:right;margin-top:4px;line-height:1.4;flex:none}
+
+  .box{background:var(--card);border:2.5px solid;border-radius:6px;margin-bottom:16px;overflow:hidden}
+  .hd{color:#fff;font-weight:700;font-size:17px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .hd small{font-size:12px;font-weight:500;opacity:.92}
+  .box-cal{border-color:#222}.box-cal .hd{background:#222}
+  html.dark .box-cal{border-color:#52525b}.box-cal .hd{background:#27272a}
+  .box-el{border-color:#d64522}.box-el .hd{background:#d64522}
+  .box-msg{border-color:#2c6ddb}.box-msg .hd{background:#2c6ddb}
+  .box-zx{border-color:#6b4ce6}.box-zx .hd{background:#6b4ce6}
+  .box-sh{border-color:#0d7680}.box-sh .hd{background:#0d7680}
+  .box-ok{border-color:#2e9e3e}.box-ok .hd{background:#2e9e3e}
+  .box-todo{border-color:#2c6ddb}.box-todo .hd{background:#2c6ddb}
+
+  .row{padding:11px 14px;border-top:1px solid var(--line)}
+  .hd + .row,.sec-hd + .row{border-top:none}
+  .sec-hd{
+    background:var(--soft);font-weight:700;font-size:14px;color:var(--sub);
+    padding:7px 14px;border-top:1px solid var(--line);
+    display:flex;justify-content:space-between;align-items:center;gap:8px;
+  }
+  .sec-hd.alert{background:var(--red-bg);color:var(--red)}
+
+  .quick-bar{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+  .qbtn{
+    display:flex;align-items:center;justify-content:center;gap:6px;
+    background:var(--card);border:2px solid var(--line);border-radius:5px;
+    padding:10px 12px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;
+  }
+  .qbtn.jy{border-color:var(--jy);color:var(--jy-txt);background:var(--jy-bg)}
+  .qbtn.by{border-color:var(--by);color:var(--by-txt);background:var(--by-bg)}
+
+  /* 缺料快報（直接展開＋君悅／柏亞／醫師工具箱＋自訂輸入） */
+  .el-short-row{
+    display:flex;justify-content:space-between;align-items:center;gap:10px;
+    padding:9px 14px;border-top:1px solid var(--line);background:var(--red-bg);
+  }
+  .el-short-row:first-child{border-top:none}
+  .el-panel{padding:11px 13px;border-top:1px solid var(--line);background:var(--card)}
+  .el-loc-tabs{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:6px;margin-bottom:10px}
+  .el-group-label{font-size:12px;font-weight:700;color:var(--muted);margin:8px 0 6px}
+  .el-group-label:first-of-type{margin-top:2px}
+  .el-chips{display:flex;flex-wrap:wrap;gap:6px}
+  .el-chip{
+    padding:7px 11px;border-radius:4px;
+    border:1.5px dashed var(--muted);background:var(--soft);color:var(--text);
+    font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;
+    display:inline-flex;align-items:baseline;gap:4px;line-height:1.25;
+  }
+  .el-chip small{font-size:11px;font-weight:500;color:var(--sub)}
+  .el-chip.short{border:1.5px solid var(--red);background:var(--red);color:#fff}
+  .el-chip.short small{color:#ffe0e0}
+
+  .custom-add{display:flex;gap:6px;margin-top:11px;padding-top:10px;border-top:1px dashed var(--line)}
+  .custom-input{
+    flex:1;padding:8px 10px;border-radius:4px;border:1.5px solid var(--line);
+    background:var(--soft);color:var(--text);font:inherit;font-size:14px;min-width:0;
+  }
+  .custom-input:focus{outline:none;border-color:#d64522;background:var(--card)}
+  .btn-add-item{
+    background:#d64522;color:#fff;border:none;border-radius:4px;
+    padding:8px 13px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;
+  }
+
+  /* 按掉紀錄：小字、淡色、一行一筆 */
+  .log-details{border-top:1px solid var(--line);background:var(--soft)}
+  .log-details > summary{padding:7px 14px;font-size:12px;font-weight:600;color:var(--muted)}
+  .log-details > summary::before{color:var(--muted)}
+  .log-list{padding:2px 14px 8px}
+  .log-line{
+    display:flex;justify-content:space-between;align-items:center;gap:8px;
+    padding:3.5px 0;border-top:1px solid var(--line);
+    font-size:11.5px;color:var(--muted);line-height:1.35;
+  }
+  .log-line:first-child{border-top:none}
+  .log-txt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .log-restore{
+    background:none;border:none;color:var(--jy);font-size:11.5px;font-weight:600;
+    cursor:pointer;font-family:inherit;padding:1px 4px;flex:none;
+  }
+
+  /* 月曆 */
+  .cal-mode-wrap{display:inline-flex;background:rgba(255,255,255,.18);border-radius:4px;padding:2px;gap:2px}
+  .cal-mode-btn{
+    border:none;background:transparent;color:rgba(255,255,255,.8);
+    padding:3px 9px;border-radius:3px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;
+  }
+  .cal-mode-btn.on{background:#fff;color:#222}
+  .cal-bar{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-bottom:1px solid var(--line)}
+  .cal-title{font-size:17px;font-weight:700}
+  .cal-nav{
+    border:1px solid var(--line);background:var(--soft);color:var(--text);
+    border-radius:4px;padding:5px 12px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;
+  }
+  .cal-nav:disabled{opacity:.35;cursor:default}
+  .cal-legend{
+    display:flex;flex-wrap:wrap;gap:10px;padding:7px 12px;font-size:12px;color:var(--sub);
+    border-bottom:1px solid var(--line);background:var(--soft);
+  }
+  .lg{display:inline-flex;align-items:center;gap:4px}
+  .dot{width:9px;height:9px;border-radius:2px;display:inline-block}
+
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;padding:7px 6px}
+  .cal-wk{text-align:center;font-size:12px;font-weight:700;color:var(--muted);padding:3px 0}
+  .cal-wk.wk-end{color:var(--by)}
+  .cell{
+    min-height:68px;border-radius:4px;padding:4px 2px;
+    border:1.5px solid transparent;background:var(--soft);
+    display:flex;flex-direction:column;align-items:stretch;gap:3px;
+    cursor:pointer;transition:.12s;user-select:none;
+  }
+  .cell.empty{background:transparent;cursor:default}
+  .cell.off{opacity:.52}
+  .cell.today{border-color:#2c6ddb}
+  .cell.selected{border-color:var(--text);box-shadow:0 0 0 2px rgba(44,109,219,.3)}
+  .c-num{font-size:12px;font-weight:700;line-height:1.1;text-align:center}
+  .cell.today .c-num{color:var(--jy)}
+  .c-rest{color:var(--muted);font-size:10px;font-weight:600;text-align:center;margin-top:4px}
+
+  .sbar{
+    font-size:10.5px;font-weight:700;line-height:1.25;
+    padding:2px 3px;border-radius:2.5px;text-align:center;
+    white-space:nowrap;overflow:hidden;letter-spacing:-.2px;min-height:18px;
+  }
+  .sbar.jy{background:var(--jy-bg);color:var(--jy-txt);border-left:3px solid var(--jy)}
+  .sbar.by{background:var(--by-bg);color:var(--by-txt);border-left:3px solid var(--by)}
+  .sbar.lv{background:var(--red);color:#fff;border-left:3px solid #8a0000}
+  .sbar.blank{background:transparent;color:transparent;border:1px dashed transparent;pointer-events:none}
+
+  /* 列表模式 */
+  .list-day-wrap{border-top:1px solid var(--line)}
+  .list-day-wrap:first-child{border-top:none}
+  .list-day{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding:10px 14px;
+  }
+  .list-day.rest-row{opacity:.55;background:var(--soft)}
+  .list-date{font-size:14.5px;font-weight:700;min-width:82px;flex:none}
+  .list-shifts{flex:1;display:flex;flex-wrap:wrap;gap:6px}
+  .lchip{
+    border:1.5px solid transparent;border-radius:4px;padding:5px 9px;
+    font-size:13.5px;font-weight:700;font-family:inherit;
+    display:inline-flex;align-items:center;gap:4px;
+  }
+  button.lchip{cursor:pointer}
+  span.lchip{cursor:default}
+  .lchip.jy{background:var(--jy-bg);color:var(--jy-txt);border-color:var(--jy)}
+  .lchip.by{background:var(--by-bg);color:var(--by-txt);border-color:var(--by)}
+  .lchip.lv{background:var(--red);color:#fff;border-color:var(--red)}
+  .list-appt-btn{
+    border:1px solid var(--line);background:var(--soft);color:var(--sub);
+    border-radius:4px;padding:4px 8px;font-size:12px;font-weight:700;
+    cursor:pointer;font-family:inherit;flex:none;white-space:nowrap;
+  }
+  .list-appt-btn.on{border-color:var(--jy);color:var(--jy-txt);background:var(--jy-bg)}
+
+  /* 當日約診病人名單（由每晚自動同步紀錄帶入） */
+  .appt-details{
+    margin-top:10px;border:1.5px solid var(--line);border-radius:5px;
+    background:var(--soft);overflow:hidden;
+  }
+  .appt-details > summary{padding:9px 12px;font-size:14px;font-weight:700;color:var(--text)}
+  .appt-details > summary small{font-size:11.5px;color:var(--muted)}
+  .appt-box-inline{
+    margin:0 14px 10px;border:1px solid var(--line);border-radius:5px;
+    background:var(--soft);overflow:hidden;
+  }
+  .appt-ses-hd{
+    padding:5px 11px;font-size:12px;font-weight:700;color:var(--sub);
+    background:var(--card);border-top:1px solid var(--line);
+    display:flex;justify-content:space-between;align-items:center;
+  }
+  .appt-row{
+    display:flex;align-items:baseline;gap:8px;
+    padding:7px 11px;border-top:1px solid var(--line);font-size:14px;
+  }
+  .appt-time{width:44px;font-size:13px;color:var(--sub);font-weight:600;flex:none}
+  .appt-name{font-weight:700;flex:none}
+  .appt-memo{font-size:12.5px;color:var(--muted);flex:1;min-width:0;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .appt-foot{padding:5px 11px;border-top:1px solid var(--line);font-size:11px;color:var(--muted);background:var(--card)}
+
+  .day-panel{border-top:2px solid var(--line);padding:12px 14px;background:var(--card)}
+  .dp-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px}
+  .dp-date{font-size:16px;font-weight:700}
+  .dp-hint{font-size:12px;color:var(--muted)}
+  .shift-btns{display:flex;flex-direction:column;gap:8px}
+  .sbtn{
+    width:100%;padding:11px 13px;border-radius:5px;
+    border:2px dashed var(--muted);background:var(--soft);color:var(--text);
+    font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;
+    display:flex;justify-content:space-between;align-items:center;gap:8px;
+  }
+  .sbtn-left{display:flex;align-items:center;gap:7px}
+  .sbtn small{font-size:12px;font-weight:600;color:var(--sub)}
+  .sbtn.on{border:2px solid var(--red);background:var(--red);color:#fff}
+  .sbtn.on small{color:#ffe0e0}
+
+  .srow-ro{
+    width:100%;padding:10px 13px;border-radius:5px;
+    border:1.5px solid var(--line);background:var(--soft);color:var(--text);
+    font-size:15px;font-weight:700;
+    display:flex;justify-content:space-between;align-items:center;gap:8px;
+  }
+  .srow-ro.lv-ro{border-color:var(--red-bd);background:var(--red-bg)}
+
+  .lv-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid var(--line)}
+  .lv-info{font-size:15px;font-weight:700}
+  .lv-sub{font-size:12px;color:var(--muted);margin-top:2px}
+  .pill{display:inline-block;font-size:12px;font-weight:700;padding:2px 7px;border-radius:4px;vertical-align:middle}
+  .p-jy{background:var(--jy-bg);color:var(--jy-txt)}
+  .p-by{background:var(--by-bg);color:var(--by-txt)}
+  .p-tb{background:var(--tb-bg);color:var(--tb-txt)}
+  .p-ot{background:var(--ot-bg);color:var(--ot-txt)}
+  .p-red{background:var(--red-bg);color:var(--red)}
+  .p-zx{background:var(--pink-bg);color:var(--pink-txt)}
+  .p-dr{background:var(--purple-bg);color:var(--purple)}
+
+  .composer{padding:12px 14px;border-bottom:1px solid var(--line);background:var(--soft)}
+  .cat-row{display:flex;gap:6px;margin-bottom:8px}
+  .cat-btn{
+    flex:1;padding:7px 6px;border-radius:4px;border:2px solid var(--line);
+    background:var(--card);color:var(--sub);font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;
+    white-space:nowrap;
+  }
+  .cat-btn.on.jy{border-color:var(--jy);background:var(--jy-bg);color:var(--jy-txt)}
+  .cat-btn.on.by{border-color:var(--by);background:var(--by-bg);color:var(--by-txt)}
+  .cat-btn.on.tb{border-color:var(--tb);background:var(--tb-bg);color:var(--tb-txt)}
+  .cat-btn.on.ot{border-color:var(--text);background:var(--card);color:var(--text)}
+  .chips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
+  .chip{border:1px solid var(--line);background:var(--card);color:var(--sub);border-radius:4px;padding:4px 9px;font-size:12px;cursor:pointer;font-family:inherit}
+  .txt{
+    width:100%;min-height:62px;padding:10px;border-radius:4px;
+    border:1.5px solid var(--line);background:var(--card);color:var(--text);
+    font:inherit;font-size:15px;resize:vertical;
+  }
+  .txt:focus{outline:none;border-color:#2c6ddb}
+  .send-row{display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px}
+  .btn-primary{
+    background:#2c6ddb;color:#fff;border:none;border-radius:4px;
+    padding:9px 18px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;
+  }
+  .btn-sm{
+    border:1.5px solid var(--line);background:var(--card);color:var(--text);
+    border-radius:4px;padding:6px 10px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;
+  }
+  .btn-sm.done{border-color:var(--green);background:var(--green);color:#fff}
+  .btn-sm.clear-el{border-color:var(--green);background:var(--green-bg);color:var(--green)}
+  .btn-sm.ack{border-color:var(--purple);background:var(--purple);color:#fff}
+  .btn-sm.danger{border-color:var(--red-bd);color:var(--red);background:var(--red-bg)}
+
+  .msg-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+  .msg-meta{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+  .msg-time{font-size:12px;color:var(--muted)}
+  .msg-body{font-size:16px;margin-top:6px;white-space:pre-wrap;word-break:break-word}
+  .msg-done .msg-body{opacity:.55;text-decoration:line-through}
+  .reply-box{margin-top:7px;padding:8px 10px;border-radius:4px;background:var(--green-bg);border-left:3.5px solid var(--green);font-size:14px}
+  .reply-box.from-zx{background:var(--pink-bg);border-left-color:var(--pink)}
+  .reply-who{font-size:12px;font-weight:700;color:var(--green);margin-bottom:2px}
+  .reply-box.from-zx .reply-who{color:var(--pink-txt)}
+  .msg-actions{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}
+  .reply-form{display:flex;gap:6px;margin-top:8px}
+  .reply-input{flex:1;padding:8px 10px;border-radius:4px;border:1.5px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-size:14px}
+  .reply-input:focus{outline:none;border-color:var(--teal)}
+
+  details{background:var(--card);overflow:hidden}
+  .box details{border-top:1px solid var(--line)}
+  summary{padding:11px 14px;font-size:15px;font-weight:700;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px}
+  summary::-webkit-details-marker{display:none}
+  summary::before{content:"▸";color:#2c6ddb;margin-right:6px}
+  details[open] > summary::before{content:"▾"}
+  summary.hd-sum{font-size:17px;color:#fff;padding:10px 14px}
+  summary.hd-sum::before{color:#fff}
+  summary span:first-child{flex:1}
+  summary small{font-size:12px;font-weight:400;opacity:.88}
+
+  .none{padding:13px 14px;color:var(--muted);font-size:14px;text-align:center}
+  .toast{
+    position:fixed;bottom:18px;left:50%;transform:translateX(-50%);
+    background:#18181b;color:#fff;padding:9px 15px;border-radius:5px;
+    font-size:14px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.3);
+    opacity:0;pointer-events:none;transition:.2s;z-index:100;max-width:90vw;text-align:center;
+  }
+  .toast.show{opacity:1}
+
+  /* 正式版補的 */
+  a.qbtn{text-decoration:none;display:flex;align-items:center;justify-content:center}
+  .cell.past{opacity:.45}
+  .sbtn[disabled]{opacity:.5;cursor:default}
+</style>
+</head>
+<body>
+
+<div class="wrap" id="app"><div class="none">讀取中…</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+// 跟診網頁（2026-12-19 醫師決定方案 B：醫師＋紫弦同一頁）。畫面照 Gemini 雛形 v11。
+// 資料在找牙套網頁同一個 Google 程式（?api=1&z=…）；網址 z= 決定身分（謝醫師／紫弦）。GitHub 只放這個外殼，不放資料。
+// 改這個檔要改 VER（手機會自動換新版）。
+const API = 'https://script.google.com/macros/s/AKfycby8MsLEAkGO_SRgHMQFzlC0l-1leYhMgbVq7SzHGZt1dJY9hLu-wJzJ3oZNEySo6T2V/exec';
+const VER = '2026-12-19a';
+const SAVE = 'zxData';
+let KEY = new URLSearchParams(location.search).get('z') || '';
+try { if (KEY) localStorage.setItem('zxKey', KEY); else KEY = localStorage.getItem('zxKey') || ''; } catch (e) {}
+fetch(location.pathname + '?nc=' + Date.now(), {cache: 'no-store'}).then(r => r.text()).then(t => {
+  const m = t.match(/const VER = '([^']+)'/);
+  if (m && m[1] !== VER) { const u = new URL(location.href); if (u.searchParams.get('v') !== m[1]) { u.searchParams.set('v', m[1]); location.replace(u); } }
+}).catch(() => {});
+
+const WEEK = '日一二三四五六';
+const PRESET_ELASTICS = [
+  { id: 'fox',    name: '狐狸',       spec: '1/4"' },
+  { id: 'rabbit', name: '兔子',       spec: '3/16"' },
+  { id: 'q20',    name: '1/4" 2.0oz', spec: '' },
+  { id: 'q25',    name: '1/4" 2.5oz', spec: '' },
+  { id: 'q50',    name: '1/4" 5.0oz', spec: '' },
+];
+const PRESET_SUPPLIES = [
+  { id: 'pchain', name: 'Power chain',    spec: '' },
+  { id: 'resin',  name: '黏矯正器樹脂',    spec: 'Resin' },
+  { id: 'lbtn',   name: 'Lingual button', spec: '' },
+  { id: 'tube6',  name: '雙管 6',         spec: '' },
+];
+const ALL_PRESETS = [...PRESET_ELASTICS, ...PRESET_SUPPLIES];
+
+let data = null, stale = false, busy = 0;
+let state = { shortages: [], clearLogs: [], leaves: [], msgs: [] };
+let WHO = '';
+let SCHEDULE = {};
+let MONTHS = [];
+const pad = n => String(n).padStart(2, '0');
+const td = new Date();
+const TODAY = `${td.getFullYear()}-${pad(td.getMonth()+1)}-${pad(td.getDate())}`;
+let calMode = 'grid', monthIdx = 0, selectedDate = TODAY;
+let stockLoc = '君悅', customItemText = '', draftClinic = '君悅', draftText = '', replyOpenId = null;
+
+function useData(d) {
+  data = d; WHO = d.who; state = d.state || state;
+  const sc = d.sched || {};
+  SCHEDULE = sc.days || {};
+  (Object.entries(SCHEDULE)).forEach(([ds, v]) => { if (!v.shifts) v.shifts = []; });
+  MONTHS = [];
+  if (sc.start && sc.end) {
+    let [y, m] = sc.start.split('-').map(Number); const [ey, em] = sc.end.split('-').map(Number);
+    while (y < ey || (y === ey && m <= em)) { MONTHS.push([y, m]); m++; if (m > 12) { m = 1; y++; } }
+  }
+  if (!MONTHS.length) MONTHS = [[td.getFullYear(), td.getMonth() + 1]];
+  if (monthIdx >= MONTHS.length) monthIdx = 0;
+}
+
+// 同 Google 程式 zxApply_：先在畫面改，等 Google 回來再換成正式的
+function applyLocal(op, a) {
+  const at = nowStamp(), who = WHO;
+  if (op === 'short_add') { if (!state.shortages.some(x => x.key === a.key)) state.shortages.unshift({ key: a.key, loc: a.loc, itemId: a.itemId, label: a.label, by: who, at }); }
+  else if (op === 'short_clear') { const f = state.shortages.find(x => x.key === a.key); if (f) { state.shortages = state.shortages.filter(x => x.key !== a.key); state.clearLogs.unshift({ id: 'tmp' + Date.now(), key: f.key, loc: f.loc, itemId: f.itemId, label: f.label, clearedBy: who, at }); } }
+  else if (op === 'short_restore') { const lg = state.clearLogs.find(x => x.id === a.id); if (lg && !state.shortages.some(x => x.key === lg.key)) state.shortages.unshift({ key: lg.key, loc: lg.loc, itemId: lg.itemId, label: lg.label, by: who + '（恢復）', at }); }
+  else if (op === 'leave_toggle') { const i = state.leaves.findIndex(l => l.id === a.id); if (i >= 0) state.leaves.splice(i, 1); else state.leaves.push({ id: a.id, date: a.date, clinic: a.clinic, session: a.session, at, ack: false }); }
+  else if (op === 'leave_ack') { const l = state.leaves.find(x => x.id === a.id); if (l) l.ack = !l.ack; }
+  else if (op === 'msg_add') state.msgs.unshift({ id: 'tmp' + Date.now(), clinic: a.clinic, author: who, text: a.text, at, done: false, doneBy: '', replies: [] });
+  else if (op === 'msg_done') { const m = state.msgs.find(x => x.id === a.id); if (m) { m.done = !m.done; m.doneBy = m.done ? who : ''; } }
+  else if (op === 'msg_reply') { const m = state.msgs.find(x => x.id === a.id); if (m) { m.replies = m.replies || []; m.replies.push({ by: who, text: a.text, at }); } }
+}
+function act(op, a, msg) {
+  applyLocal(op, a); busy++; render(); showToast(msg + '（存檔中…）');
+  fetch(API, { method: 'POST', body: JSON.stringify({ act: 'zx', z: KEY, op, args: a }) })
+    .then(r => r.json()).then(r => {
+      busy--;
+      if (r.err || !r.state) { showToast('沒存成功：' + (r.err || '請再按一次')); load(); return; }
+      if (!busy) { state = r.state; data.state = r.state; try { localStorage.setItem(SAVE, JSON.stringify(data)); } catch (e) {} render(); }
+      showToast(msg + '　✓ 已存');
+    }).catch(() => { busy--; showToast('網路不通，沒存成功，請再按一次'); load(); });
+}
+
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function fmtDate(ds) { const [y, m, d] = ds.split('-').map(Number); return `${m}/${d}（${WEEK[new Date(y, m - 1, d).getDay()]}）`; }
+function sesShort(s) { return s === '上午' ? '早' : s === '下午' ? '午' : '晚'; }
+function nowStamp() { const d = new Date(); return `${d.getMonth()+1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`; }
+function pillHtml(c) { const cls = c === '君悅' ? 'p-jy' : c === '柏亞' ? 'p-by' : c === '醫師工具箱' ? 'p-tb' : 'p-ot'; return `<span class="pill ${cls}">${esc(c)}</span>`; }
+function whoPill(n) { return `<span class="pill ${n === '謝醫師' ? 'p-dr' : 'p-zx'}">${esc(n)}</span>`; }
+function presetLabel(it) { return it.spec ? `${it.name}（${it.spec}）` : it.name; }
+let toastTimer;
+function showToast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2300); }
+
+// ===== 缺料快報 =====
+function renderStockBlock() {
+  const shortRows = state.shortages.length
+    ? state.shortages.map(item => `
+        <div class="el-short-row">
+          <div>
+            <div class="lv-info">${pillHtml(item.loc)}　${esc(item.label)}　<span class="pill p-red">缺</span></div>
+            <div class="lv-sub">${esc(item.by)}於 ${esc(item.at)} 登記</div>
+          </div>
+          <button class="btn-sm clear-el" data-clear-el="${esc(item.key)}">✓ 按掉</button>
+        </div>`).join('')
+    : `<div class="none">目前君悅、柏亞、醫師工具箱都不缺料</div>`;
+  const logsHtml = state.clearLogs.length ? `
+    <details class="log-details">
+      <summary><span>按掉紀錄（${state.clearLogs.length}）</span></summary>
+      <div class="log-list">
+        ${state.clearLogs.slice(0, 12).map(lg => `
+          <div class="log-line">
+            <span class="log-txt">${esc(lg.at)}　${esc(lg.loc)}・${esc(lg.label)}（${esc(lg.clearedBy)}）</span>
+            <button class="log-restore" data-restore-el="${esc(lg.id)}">恢復</button>
+          </div>`).join('')}
+      </div>
+    </details>` : '';
+  const renderChip = it => {
+    const key = `${stockLoc}|${it.id}`;
+    const isShort = state.shortages.some(x => x.key === key);
+    return `<button class="el-chip ${isShort ? 'short' : ''}" data-toggle-preset="${esc(it.id)}"><span>${esc(it.name)}</span>${it.spec ? `<small>${esc(it.spec)}</small>` : ''}</button>`;
+  };
+  return `
+    <div class="box box-el">
+      <div class="hd"><span>缺料快報${state.shortages.length ? `　目前缺 ${state.shortages.length} 項` : '　目前齊全'}</span><small>點一下就記缺</small></div>
+      <div>${shortRows}</div>
+      <div class="el-panel">
+        <div class="el-loc-tabs">
+          <button class="cat-btn ${stockLoc==='君悅'?'on jy':''}" data-stock-loc="君悅">君悅</button>
+          <button class="cat-btn ${stockLoc==='柏亞'?'on by':''}" data-stock-loc="柏亞">柏亞</button>
+          <button class="cat-btn ${stockLoc==='醫師工具箱'?'on tb':''}" data-stock-loc="醫師工具箱">醫師工具箱</button>
+        </div>
+        <div class="el-group-label">橡皮筋（記在：${esc(stockLoc)}）</div>
+        <div class="el-chips">${PRESET_ELASTICS.map(renderChip).join('')}</div>
+        <div class="el-group-label">常用耗材（記在：${esc(stockLoc)}）</div>
+        <div class="el-chips">${PRESET_SUPPLIES.map(renderChip).join('')}</div>
+        <div class="custom-add">
+          <input class="custom-input" id="customItemInput" value="${esc(customItemText)}" placeholder="缺其他東西打這裡（記在${esc(stockLoc)}）…">
+          <button class="btn-add-item" id="btnAddCustom">＋ 加入缺料</button>
+        </div>
+      </div>
+      ${logsHtml}
+    </div>`;
+}
+
+// ===== 班表與請假 =====
+function renderShiftBar(ds, sh) {
+  if (!sh) return `<div class="sbar blank">&nbsp;</div>`;
+  const id = `${ds}|${sh.clinic}|${sh.session}`;
+  if (state.leaves.some(l => l.id === id)) return `<div class="sbar lv">✕${sesShort(sh.session)} 假</div>`;
+  return `<div class="sbar ${sh.clinic === '君悅' ? 'jy' : 'by'}">${sesShort(sh.session)} ${sh.clinic}</div>`;
+}
+function dayInfo(ds) { const v = SCHEDULE[ds]; return v && v.shifts && v.shifts.length ? v : null; }
+
+function renderCalendarBlock() {
+  const canReportLeave = (WHO === '紫弦');
+  const [y, m] = MONTHS[monthIdx];
+  const totalDays = new Date(y, m, 0).getDate();
+  let bodyHtml = '';
+  if (calMode === 'grid') {
+    const offset = (new Date(y, m - 1, 1).getDay() + 6) % 7;
+    let cells = ['一','二','三','四','五','六','日'].map((w, i) => `<div class="cal-wk ${i>=5?'wk-end':''}">${w}</div>`).join('');
+    for (let i = 0; i < offset; i++) cells += '<div class="cell empty"></div>';
+    for (let d = 1; d <= totalDays; d++) {
+      const ds = `${y}-${pad(m)}-${pad(d)}`, wd = new Date(y, m - 1, d).getDay(), info = dayInfo(ds);
+      let cls = 'cell' + (!info ? ' off' : '') + (ds === TODAY ? ' today' : '') + (ds === selectedDate ? ' selected' : '') + (ds < TODAY ? ' past' : '');
+      let inner = `<div class="c-num">${d}</div>`;
+      if (info) {
+        const am = info.shifts.find(s => s.session === '上午') || null, pm = info.shifts.find(s => s.session === '下午') || null, ev = info.shifts.filter(s => s.session === '晚上');
+        if (wd === 6 || wd === 0) { inner += renderShiftBar(ds, am) + renderShiftBar(ds, pm); ev.forEach(e => inner += renderShiftBar(ds, e)); }
+        else if (ev.length) { inner += renderShiftBar(ds, am || pm) + ev.map(e => renderShiftBar(ds, e)).join(''); }
+        else inner += info.shifts.map(sh => renderShiftBar(ds, sh)).join('');
+      }
+      cells += `<div class="${cls}" data-pick="${ds}">${inner}</div>`;
+    }
+    const selInfo = dayInfo(selectedDate);
+    let panelHtml;
+    if (!selInfo) {
+      panelHtml = `<div class="day-panel"><div class="dp-head"><div class="dp-date">${fmtDate(selectedDate)}</div><div class="dp-hint">這天沒排君悅／柏亞診</div></div>${canReportLeave ? '<div class="dp-hint">點月曆上有班的日子，可回報不能上班。</div>' : ''}</div>`;
+    } else if (canReportLeave) {
+      const past = selectedDate < TODAY;
+      const btns = selInfo.shifts.map(sh => {
+        const id = `${selectedDate}|${sh.clinic}|${sh.session}`, has = state.leaves.some(l => l.id === id);
+        return `<button class="sbtn ${has ? 'on' : ''}" ${past ? 'disabled' : ''} data-toggle-leave="${esc(id)}" data-date="${selectedDate}" data-clinic="${sh.clinic}" data-ses="${sh.session}">
+          <span class="sbtn-left">${has ? '✕' : ''}${sh.session}　${has ? `<span>${sh.clinic}</span>` : pillHtml(sh.clinic)}</span>
+          <small>${past ? '已過' : has ? '已標記不能上班（再按取消）' : '按一下標記不能上班'}</small></button>`;
+      }).join('');
+      panelHtml = `<div class="day-panel"><div class="dp-head"><div class="dp-date">${fmtDate(selectedDate)}</div><div class="dp-hint">各時段可分開按・免填原因</div></div><div class="shift-btns">${btns}</div></div>`;
+    } else {
+      const rows = selInfo.shifts.map(sh => {
+        const id = `${selectedDate}|${sh.clinic}|${sh.session}`, lv = state.leaves.find(l => l.id === id);
+        return `<div class="srow-ro ${lv ? 'lv-ro' : ''}"><span class="sbtn-left">${sh.session}　${pillHtml(sh.clinic)}</span>
+          ${lv ? `<span style="display:flex;align-items:center;gap:6px"><span class="pill p-red">紫弦不能上班</span><button class="btn-sm ${lv.ack?'ack':''}" data-ack-leave="${esc(lv.id)}">${lv.ack?'✓ 知道了':'知道了'}</button></span>`
+               : `<span style="font-size:13px;color:var(--muted);font-weight:500">紫弦正常跟診</span>`}</div>`;
+      }).join('');
+      panelHtml = `<div class="day-panel"><div class="dp-head"><div class="dp-date">${fmtDate(selectedDate)}</div><div class="dp-hint">班表由系統同步（唯讀）</div></div><div class="shift-btns">${rows}</div></div>`;
+    }
+    bodyHtml = `<div class="cal-grid">${cells}</div>${panelHtml}`;
+  } else {
+    let rows = '';
+    for (let d = 1; d <= totalDays; d++) {
+      const ds = `${y}-${pad(m)}-${pad(d)}`, info = dayInfo(ds);
+      if (!info || ds < TODAY) continue;
+      const chips = info.shifts.map(sh => {
+        const id = `${ds}|${sh.clinic}|${sh.session}`, isLv = state.leaves.some(l => l.id === id);
+        const cCls = isLv ? 'lv' : (sh.clinic === '君悅' ? 'jy' : 'by');
+        const label = isLv ? `✕ ${sh.session} ${sh.clinic}（請假）` : `${sh.session} ${sh.clinic}`;
+        return canReportLeave
+          ? `<button class="lchip ${cCls}" data-toggle-leave="${esc(id)}" data-date="${ds}" data-clinic="${sh.clinic}" data-ses="${sh.session}">${label}</button>`
+          : `<span class="lchip ${cCls}">${label}</span>`;
+      }).join('');
+      rows += `<div class="list-day-wrap"><div class="list-day"><div class="list-date">${fmtDate(ds)}${ds===TODAY?' <span style="color:var(--jy);font-size:11px">今天</span>':''}</div><div class="list-shifts">${chips}</div></div></div>`;
+    }
+    bodyHtml = `<div style="padding:7px 14px;font-size:12px;color:var(--muted);background:var(--soft);border-bottom:1px solid var(--line)">${canReportLeave ? '點時段切換請假' : '班表唯讀'}</div><div>${rows || '<div class="none">這個月沒有班了</div>'}</div>`;
+  }
+  const sortedLeaves = [...state.leaves].filter(l => l.date >= TODAY).sort((a, b) => a.date.localeCompare(b.date));
+  const leavesListHtml = sortedLeaves.length
+    ? sortedLeaves.map(l => `
+      <div class="lv-item">
+        <div>
+          <div class="lv-info">${fmtDate(l.date)}　${esc(l.session)}　${pillHtml(l.clinic)}</div>
+          <div class="lv-sub">紫弦回報於 ${esc(l.at)}${l.ack ? '　·　✓ 謝醫師已看到' : ''}</div>
+        </div>
+        <div style="display:flex;gap:5px">
+          ${canReportLeave ? `<button class="btn-sm danger" data-cancel-leave="${esc(l.id)}">取消</button>`
+                           : `<button class="btn-sm ${l.ack ? 'ack' : ''}" data-ack-leave="${esc(l.id)}">${l.ack ? '✓ 知道了' : '知道了'}</button>`}
+        </div>
+      </div>`).join('')
+    : `<div class="none">近期紫弦沒有請假</div>`;
+  return `
+    <div class="box box-cal">
+      <div class="hd"><span>${canReportLeave ? '謝醫師班表・請假' : '謝醫師班表・紫弦請假狀態'}</span>
+        <div class="cal-mode-wrap"><button class="cal-mode-btn ${calMode==='grid'?'on':''}" data-cal-mode="grid">月曆</button><button class="cal-mode-btn ${calMode==='list'?'on':''}" data-cal-mode="list">列表</button></div></div>
+      <div class="cal-bar">
+        <button class="cal-nav" id="prevM" ${monthIdx===0?'disabled':''}>‹ 上月</button>
+        <div class="cal-title">${y} 年 ${m} 月</div>
+        <button class="cal-nav" id="nextM" ${monthIdx===MONTHS.length-1?'disabled':''}>下月 ›</button>
+      </div>
+      <div class="cal-legend">
+        <span class="lg"><span class="dot" style="background:var(--jy)"></span>君悅</span>
+        <span class="lg"><span class="dot" style="background:var(--by)"></span>柏亞</span>
+        <span class="lg"><span class="dot" style="background:var(--red)"></span>紫弦請假</span>
+        <span class="lg" style="color:var(--muted)">（上行早／下行午・晚）</span>
+      </div>
+      ${bodyHtml}
+      <div class="sec-hd"><span>紫弦已回報不能上班</span><span>${sortedLeaves.length} 筆</span></div>
+      ${leavesListHtml}
+    </div>`;
+}
+
+// ===== 留言板 =====
+function renderMsgCard(item) {
+  const repliesHtml = (item.replies || []).map(r => `<div class="reply-box ${r.by==='紫弦'?'from-zx':''}"><div class="reply-who">${esc(r.by)} 回覆（${esc(r.at)}）</div><div>${esc(r.text)}</div></div>`).join('');
+  return `
+    <div class="row ${item.done ? 'msg-done' : ''}">
+      <div class="msg-top">
+        <div class="msg-meta">${pillHtml(item.clinic)}${whoPill(item.author)}<span class="msg-time">${esc(item.at)}</span></div>
+        <button class="btn-sm ${item.done ? 'done' : ''}" data-toggle-done="${esc(item.id)}">${item.done ? `✓ ${esc(item.doneBy||'已處理')}` : '○ 打勾處理'}</button>
+      </div>
+      <div class="msg-body">${esc(item.text)}</div>
+      ${repliesHtml}
+      <div class="msg-actions"><button class="btn-sm" data-open-reply="${esc(item.id)}">回覆</button></div>
+      ${replyOpenId === item.id ? `<div class="reply-form"><input class="reply-input" id="replyInput" placeholder="以「${WHO}」身分回覆…"><button class="btn-primary" style="padding:7px 14px;font-size:14px;background:var(--teal)" data-save-reply="${esc(item.id)}">送出</button></div>` : ''}
+    </div>`;
+}
+function renderMessageBoard() {
+  const openMsgs = state.msgs.filter(x => !x.done), doneMsgs = state.msgs.filter(x => x.done);
+  return `
+    <div class="box box-sh">
+      <div class="hd"><span>共用留言／備忘板</span><small>兩邊都能留＆回覆</small></div>
+      <div class="composer">
+        <div class="cat-row">${['君悅','柏亞','其他'].map(c => { const cls = c==='君悅'?'jy':c==='柏亞'?'by':'ot'; return `<button class="cat-btn ${draftClinic===c?'on '+cls:''}" data-cat="${c}">${c}</button>`; }).join('')}</div>
+        <div class="chips">${['下次約診注意：','器械／設備：','一般事項：'].map(t => `<button class="chip" data-chip="${esc(t)}">＋ ${esc(t.replace('：',''))}</button>`).join('')}</div>
+        <textarea class="txt" id="msgInput" placeholder="以「${WHO}」身分留言（下次約診要準備什麼、交辦事項…）">${esc(draftText)}</textarea>
+        <div class="send-row"><span style="font-size:12px;color:var(--muted)">自動帶入身分：${whoPill(WHO)}</span><button class="btn-primary" id="btnSendMsg" style="background:var(--teal)">送出留言</button></div>
+      </div>
+      <div class="sec-hd"><span>待處理留言</span><span>${openMsgs.length} 則</span></div>
+      ${openMsgs.length ? openMsgs.map(renderMsgCard).join('') : '<div class="none">目前沒有待處理留言</div>'}
+      ${doneMsgs.length ? `<details><summary><span>已處理留言　${doneMsgs.length} 則</span><small>點開看</small></summary>${doneMsgs.map(renderMsgCard).join('')}</details>` : ''}
+    </div>`;
+}
+
+function render() {
+  const app = document.getElementById('app');
+  if (!data) return;
+  if (data.err) { app.innerHTML = `<div class="none" style="color:var(--red)">${esc(data.err)}（請用自己的專屬網址打開）</div>`; return; }
+  const links = (data.sched && data.sched.boxLinks) || [];
+  const keep = document.activeElement && document.activeElement.id;
+  app.innerHTML = `
+    <div class="head">
+      <div><h1>謝醫師 × 紫弦 跟診板</h1><div style="font-size:13px;color:var(--muted)">目前身分：${whoPill(WHO)}　君悅・柏亞</div></div>
+      <div class="upd">班表更新<br>${esc((data.sched && data.sched.upd) || '—')}${stale ? '<br>更新中…' : ''}</div>
+    </div>
+    ${links.length ? `<div class="quick-bar">${links.map(([c, u]) => `<a class="qbtn ${c==='君悅'?'jy':'by'}" href="${esc(u)}" target="_blank">${esc(c)}找牙套 ↗</a>`).join('')}</div>` : ''}
+    ${renderCalendarBlock()}
+    ${renderStockBlock()}
+    ${renderMessageBoard()}`;
+  const ci = document.getElementById('customItemInput');
+  if (ci) ci.addEventListener('input', ev => { customItemText = ev.target.value; });
+  const mi = document.getElementById('msgInput');
+  if (mi) mi.addEventListener('input', ev => { draftText = ev.target.value; });
+  const ri = document.getElementById('replyInput');
+  if (ri) ri.focus(); else if (keep) { const k = document.getElementById(keep); if (k) { k.focus(); try { k.setSelectionRange(k.value.length, k.value.length); } catch (e) {} } }
+}
+
+if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.classList.add('dark');
+
+document.getElementById('app').addEventListener('click', ev => {
+  const t = ev.target;
+  if (!data || data.err) return;
+  const cm = t.closest('[data-cal-mode]'); if (cm) { calMode = cm.dataset.calMode; render(); return; }
+  const sl = t.closest('[data-stock-loc]'); if (sl) { stockLoc = sl.dataset.stockLoc; render(); return; }
+  const tp = t.closest('[data-toggle-preset]');
+  if (tp) {
+    const itemId = tp.dataset.togglePreset, key = `${stockLoc}|${itemId}`;
+    const it = ALL_PRESETS.find(x => x.id === itemId), label = it ? presetLabel(it) : itemId;
+    if (state.shortages.some(x => x.key === key)) act('short_clear', { key }, `已按掉：${stockLoc}・${label}`);
+    else act('short_add', { key, loc: stockLoc, itemId, label }, `已登記缺料：${stockLoc}・${label}`);
+    return;
+  }
+  if (t.id === 'btnAddCustom') {
+    const name = customItemText.trim();
+    if (!name) { showToast('請先輸入缺什麼東西'); return; }
+    const key = `${stockLoc}|custom:${name}`;
+    if (state.shortages.some(x => x.key === key)) { showToast('這項已經在缺料清單裡了'); return; }
+    customItemText = '';
+    act('short_add', { key, loc: stockLoc, itemId: 'custom', label: name }, `已加入缺料：${stockLoc}・${name}`); return;
+  }
+  const clrEl = t.closest('[data-clear-el]');
+  if (clrEl) { const f = state.shortages.find(x => x.key === clrEl.dataset.clearEl); act('short_clear', { key: clrEl.dataset.clearEl }, `已按掉：${f ? f.loc + '・' + f.label : ''}`); return; }
+  const resEl = t.closest('[data-restore-el]');
+  if (resEl) {
+    const lg = state.clearLogs.find(x => x.id === resEl.dataset.restoreEl);
+    if (lg && lg.id.startsWith('tmp')) { showToast('還在存檔，等一下再按'); return; }
+    if (lg && !state.shortages.some(x => x.key === lg.key)) act('short_restore', { id: lg.id }, `已恢復缺料：${lg.loc}・${lg.label}`);
+    else if (lg) showToast('這項已經在缺料清單裡了');
+    return;
+  }
+  if (t.id === 'prevM' && monthIdx > 0) { monthIdx--; render(); return; }
+  if (t.id === 'nextM' && monthIdx < MONTHS.length - 1) { monthIdx++; render(); return; }
+  const cell = t.closest('[data-pick]'); if (cell) { selectedDate = cell.dataset.pick; render(); return; }
+  const lvBtn = t.closest('[data-toggle-leave]');
+  if (lvBtn && WHO === '紫弦' && !lvBtn.disabled) {
+    const id = lvBtn.dataset.toggleLeave, has = state.leaves.some(l => l.id === id);
+    act('leave_toggle', { id, date: lvBtn.dataset.date, clinic: lvBtn.dataset.clinic, session: lvBtn.dataset.ses },
+      has ? '已取消該時段請假' : `已標記 ${fmtDate(lvBtn.dataset.date)} ${lvBtn.dataset.ses} ${lvBtn.dataset.clinic} 不能上班`); return;
+  }
+  const canBtn = t.closest('[data-cancel-leave]');
+  if (canBtn && WHO === '紫弦') { const l = state.leaves.find(x => x.id === canBtn.dataset.cancelLeave); if (l) act('leave_toggle', { id: l.id }, '已取消請假'); return; }
+  const ackBtn = t.closest('[data-ack-leave]');
+  if (ackBtn && WHO === '謝醫師') { const l = state.leaves.find(x => x.id === ackBtn.dataset.ackLeave); act('leave_ack', { id: ackBtn.dataset.ackLeave }, l && l.ack ? '已取消已讀' : '已標記知道了'); return; }
+  const catBtn = t.closest('[data-cat]'); if (catBtn) { draftClinic = catBtn.dataset.cat; render(); return; }
+  const chip = t.closest('[data-chip]');
+  if (chip) {
+    const pre = chip.dataset.chip; if (!draftText.startsWith(pre)) draftText = pre + draftText; render();
+    const mi = document.getElementById('msgInput'); if (mi) { mi.focus(); mi.setSelectionRange(mi.value.length, mi.value.length); }
+    return;
+  }
+  if (t.id === 'btnSendMsg') {
+    const text = draftText.trim(); if (!text) { showToast('請先輸入留言內容'); return; }
+    draftText = ''; act('msg_add', { clinic: draftClinic, text }, '已送出留言'); return;
+  }
+  const doneBtn = t.closest('[data-toggle-done]');
+  if (doneBtn) {
+    const m = state.msgs.find(x => x.id === doneBtn.dataset.toggleDone);
+    if (m && m.id.startsWith('tmp')) { showToast('還在存檔，等一下再按'); return; }
+    if (m) act('msg_done', { id: m.id }, m.done ? '已移回待處理' : '已標記處理'); return;
+  }
+  const openR = t.closest('[data-open-reply]'); if (openR) { const id = openR.dataset.openReply; replyOpenId = replyOpenId === id ? null : id; render(); return; }
+  const saveR = t.closest('[data-save-reply]');
+  if (saveR) {
+    const id = saveR.dataset.saveReply, inp = document.getElementById('replyInput'), val = inp ? inp.value.trim() : '';
+    if (!val) { showToast('請先輸入回覆內容'); return; }
+    if (id.startsWith('tmp')) { showToast('還在存檔，等一下再按'); return; }
+    replyOpenId = null; act('msg_reply', { id, text: val }, '已送出回覆'); return;
+  }
+});
+
+function load() {
+  if (!KEY) { data = { err: '網址不完整' }; render(); return; }
+  fetch(API + '?api=1&z=' + encodeURIComponent(KEY)).then(r => r.json()).then(d => {
+    if (busy) return;                          // 正在存檔就不蓋掉畫面
+    stale = false;
+    if (d.err) { data = d; render(); return; }
+    useData(d); try { localStorage.setItem(SAVE, JSON.stringify(d)); } catch (e) {}
+    render();
+  }).catch(() => { stale = false; render(); });
+}
+try { const old = JSON.parse(localStorage.getItem(SAVE) || 'null'); if (old && !old.err && old.who) { useData(old); stale = true; render(); } } catch (e) {}
+load();
+setInterval(() => { if (document.visibilityState === 'visible' && !busy && !document.activeElement.matches('input,textarea')) load(); }, 60000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') load(); });
+</script>
+</body>
+</html>
