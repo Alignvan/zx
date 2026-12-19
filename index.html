@@ -92,6 +92,8 @@
   .tchip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--sub);border-radius:14px;padding:5px 11px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap}
   .tchip.on{background:var(--text);color:var(--card);border-color:var(--text)}
   .tlabel{flex:none;align-self:center;font-size:12px;color:var(--muted);font-weight:700}
+  .tchip .sw{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px;border:1px solid rgba(128,128,128,.5)}
+  #tbar{margin-top:6px}
   .head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:10px}
   h1{font-size:21px;margin:3px 0 2px}
   .upd{font-size:12px;color:var(--muted);text-align:right;margin-top:4px;line-height:1.4;flex:none}
@@ -414,11 +416,17 @@
   if (!q.get('css') && /^試色\/[\w\u4e00-\u9fff.-]+\.css$/.test(pick)) t.href = pick + '?t=' + Math.floor(Date.now() / 300000);
   document.head.appendChild(t);
 })();
+// 全域配色（2026-12-19 醫師要）：最上面「配色」一排，5 種深色主題，醫師網頁同網域共用 localStorage gTheme；「原本」= 沒有 gt，跟以前一樣
+(function () {
+  let g = ''; try { g = localStorage.getItem('gTheme') || ''; } catch (e) {}
+  if (/^[a-z0-9]+$/.test(g)) { const h = document.documentElement; h.classList.add('gt', 'dark'); h.dataset.t = g; }
+  document.write('<link rel="stylesheet" href="themes.css?t=' + Math.floor(Date.now() / 300000) + '">');
+})();
 </script>
 </head>
 <body>
 
-<div class="tbar-wrap"><div class="tbar" id="tbar"></div></div>
+<div class="tbar-wrap"><div class="tbar" id="gbar"></div><div class="tbar" id="tbar"></div></div>
 <div class="wrap" id="app"><div class="none">讀取中…</div></div>
 <div class="toast" id="toast"></div>
 
@@ -427,7 +435,7 @@
 // 資料在找牙套網頁同一個 Google 程式（?api=1&z=…）；網址 z= 決定身分（謝醫師／紫弦）。GitHub 只放這個外殼，不放資料。
 // 改這個檔要改 VER（手機會自動換新版）。
 const API = 'https://script.google.com/macros/s/AKfycby8MsLEAkGO_SRgHMQFzlC0l-1leYhMgbVq7SzHGZt1dJY9hLu-wJzJ3oZNEySo6T2V/exec';
-const VER = '2026-12-19k';
+const VER = '2026-12-19l';
 const SAVE = 'zxData';
 const DEMO = new URLSearchParams(location.search).has('demo');  // 試色用：?demo=1 假資料，不連 Google、不用密碼（&who=紫弦 看紫弦畫面）
 let KEY = DEMO ? '' : (new URLSearchParams(location.search).get('z') || '');
@@ -842,6 +850,35 @@ function themeBar() {
   }).catch(() => {});
 }
 themeBar();
+// 全域配色列：讀 themes.json（醫師網頁/主題配色.py 產生），點一下換整頁顏色；選了主題就收起「月曆顏色」列（主題已含月曆顏色）
+function applyTheme(t) {
+  const h = document.documentElement;
+  h.classList.toggle('gt', !!t);
+  if (t) { h.dataset.t = t; h.classList.add('dark'); }
+  else { delete h.dataset.t; h.classList.toggle('dark', MODE === 'dark' || (MODE !== 'light' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)); }
+  document.getElementById('tbar').style.display = t ? 'none' : '';
+}
+function gThemeBar() {
+  const bar = document.getElementById('gbar');
+  applyTheme(document.documentElement.dataset.t || '');
+  fetch('themes.json?t=' + Math.floor(Date.now() / 300000)).then(r => r.json()).then(list => {
+    list = list.filter(x => /^[a-z0-9]*$/.test(x.id));
+    let cur = document.documentElement.dataset.t || '';
+    const sw = x => (x.sw || []).length === 2 && x.sw.every(c => /^#[0-9a-f]{6}$/i.test(c))
+      ? `<i class="sw" style="background:linear-gradient(135deg,${x.sw[0]} 50%,${x.sw[1]} 50%)"></i>` : '';
+    const draw = () => {
+      bar.innerHTML = '<span class="tlabel">配色</span>' + list.map(x => `<button class="tchip ${x.id === cur ? 'on' : ''}" data-gt="${x.id}">${sw(x)}${esc(x.name)}</button>`).join('');
+      const on = bar.querySelector('.tchip.on'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'center' });
+    };
+    draw();
+    bar.addEventListener('click', ev => {
+      const b = ev.target.closest('[data-gt]'); if (!b) return;
+      cur = b.dataset.gt; try { localStorage.setItem('gTheme', cur); } catch (e) {}
+      applyTheme(cur); draw();
+    });
+  }).catch(() => {});
+}
+gThemeBar();
 function load() {
   if (DEMO) { useData(demoData()); render(); return; }
   if (!KEY) { data = { err: '網址不完整' }; render(); return; }
