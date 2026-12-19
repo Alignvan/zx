@@ -208,8 +208,15 @@
   .sbar.by{background:var(--by-bg);color:var(--by-txt);border-left:3px solid var(--by)}
   .sbar.lv{background:var(--red);color:#fff;border-left:3px solid #8a0000}
   .sbar.rest{background:transparent;color:var(--muted);border:1px dashed var(--line)}
-  .cell.nextm{background:var(--purple-bg)}
-  .cell.nextm .c-num{color:var(--purple)}
+  .nmA .cell.nextm{background:var(--soft);border:1.5px dashed var(--line)}
+  .nmA .cell.nextm .c-num{color:var(--muted)}
+  .nmB .cell.nextm{background:rgba(56,182,196,.13)}
+  .nmB .cell.nextm .c-num{color:var(--teal)}
+  .nmC .cell.nextm{background:rgba(214,160,80,.13)}
+  .nmC .cell.nextm .c-num{color:#c99a52}
+  .nm-pick{margin-left:auto;display:inline-flex;align-items:center;gap:3px;color:var(--muted)}
+  .nm-btn{border:1px solid var(--line);background:var(--card);color:var(--sub);border-radius:3px;padding:1px 7px;font-size:11.5px;font-weight:700;cursor:pointer;font-family:inherit}
+  .nm-btn.on{background:var(--text);color:var(--card);border-color:var(--text)}
   .sbar.blank{background:transparent;color:transparent;border:1px dashed transparent;pointer-events:none}
 
   /* 列表模式 */
@@ -383,7 +390,7 @@
 // 資料在找牙套網頁同一個 Google 程式（?api=1&z=…）；網址 z= 決定身分（謝醫師／紫弦）。GitHub 只放這個外殼，不放資料。
 // 改這個檔要改 VER（手機會自動換新版）。
 const API = 'https://script.google.com/macros/s/AKfycby8MsLEAkGO_SRgHMQFzlC0l-1leYhMgbVq7SzHGZt1dJY9hLu-wJzJ3oZNEySo6T2V/exec';
-const VER = '2026-12-19b';
+const VER = '2026-12-19c';
 const SAVE = 'zxData';
 let KEY = new URLSearchParams(location.search).get('z') || '';
 try { if (KEY) localStorage.setItem('zxKey', KEY); else KEY = localStorage.getItem('zxKey') || ''; } catch (e) {}
@@ -416,6 +423,7 @@ let MONTHS = [];
 const pad = n => String(n).padStart(2, '0');
 const td = new Date();
 const TODAY = `${td.getFullYear()}-${pad(td.getMonth()+1)}-${pad(td.getDate())}`;
+let nmColor = (() => { try { return localStorage.getItem('zxNm') || 'B'; } catch (e) { return 'B'; } })();
 let calMode = 'grid', monthIdx = 0, selectedDate = TODAY;
 let stockLoc = '君悅', customItemText = '', draftClinic = '君悅', draftText = '', replyOpenId = null;
 
@@ -576,7 +584,7 @@ function renderCalendarBlock() {
       }).join('');
       panelHtml = `<div class="day-panel"><div class="dp-head"><div class="dp-date">${fmtDate(selectedDate)}</div><div class="dp-hint">班表由系統同步（唯讀）</div></div><div class="shift-btns">${rows}</div></div>`;
     }
-    bodyHtml = `<div class="cal-grid">${cells}</div>${panelHtml}`;
+    bodyHtml = `<div class="cal-grid nm${nmColor}">${cells}</div>${panelHtml}`;
   } else {
     let rows = '';
     for (let d = 1; d <= totalDays; d++) {
@@ -624,6 +632,7 @@ function renderCalendarBlock() {
         <span class="lg"><span class="dot" style="background:var(--by)"></span>柏亞</span>
         <span class="lg"><span class="dot" style="background:var(--red)"></span>紫弦請假</span>
         <span class="lg" style="color:var(--muted)">（上行早／下行午・晚）</span>
+        ${calMode === 'grid' ? `<span class="nm-pick">下月顏色 ${['A','B','C'].map(k => `<button class="nm-btn ${nmColor===k?'on':''}" data-nm="${k}">${k}</button>`).join('')}</span>` : ''}
       </div>
       ${bodyHtml}
       <div class="sec-hd"><span>紫弦已回報不能上班</span><span>${sortedLeaves.length} 筆</span></div>
@@ -691,6 +700,7 @@ if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').match
 document.getElementById('app').addEventListener('click', ev => {
   const t = ev.target;
   if (!data || data.err) return;
+  const nb = t.closest('[data-nm]'); if (nb) { nmColor = nb.dataset.nm; try { localStorage.setItem('zxNm', nmColor); } catch (e) {} render(); return; }
   const cm = t.closest('[data-cal-mode]'); if (cm) { calMode = cm.dataset.calMode; render(); return; }
   const sl = t.closest('[data-stock-loc]'); if (sl) { stockLoc = sl.dataset.stockLoc; render(); return; }
   const tp = t.closest('[data-toggle-preset]');
