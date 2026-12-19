@@ -207,6 +207,9 @@
   .sbar.jy{background:var(--jy-bg);color:var(--jy-txt);border-left:3px solid var(--jy)}
   .sbar.by{background:var(--by-bg);color:var(--by-txt);border-left:3px solid var(--by)}
   .sbar.lv{background:var(--red);color:#fff;border-left:3px solid #8a0000}
+  .sbar.rest{background:transparent;color:var(--muted);border:1px dashed var(--line)}
+  .cell.nextm{background:var(--purple-bg)}
+  .cell.nextm .c-num{color:var(--purple)}
   .sbar.blank{background:transparent;color:transparent;border:1px dashed transparent;pointer-events:none}
 
   /* 列表模式 */
@@ -380,7 +383,7 @@
 // 資料在找牙套網頁同一個 Google 程式（?api=1&z=…）；網址 z= 決定身分（謝醫師／紫弦）。GitHub 只放這個外殼，不放資料。
 // 改這個檔要改 VER（手機會自動換新版）。
 const API = 'https://script.google.com/macros/s/AKfycby8MsLEAkGO_SRgHMQFzlC0l-1leYhMgbVq7SzHGZt1dJY9hLu-wJzJ3oZNEySo6T2V/exec';
-const VER = '2026-12-19a';
+const VER = '2026-12-19b';
 const SAVE = 'zxData';
 let KEY = new URLSearchParams(location.search).get('z') || '';
 try { if (KEY) localStorage.setItem('zxKey', KEY); else KEY = localStorage.getItem('zxKey') || ''; } catch (e) {}
@@ -521,6 +524,7 @@ function renderShiftBar(ds, sh) {
   if (state.leaves.some(l => l.id === id)) return `<div class="sbar lv">✕${sesShort(sh.session)} 假</div>`;
   return `<div class="sbar ${sh.clinic === '君悅' ? 'jy' : 'by'}">${sesShort(sh.session)} ${sh.clinic}</div>`;
 }
+function eveOff(ds) { const v = SCHEDULE[ds], wd = new Date(ds + 'T00:00').getDay(); return v && v.eveOff && v.eveOff.length && wd >= 1 && wd <= 5 ? v.eveOff : null; }
 function dayInfo(ds) { const v = SCHEDULE[ds]; return v && v.shifts && v.shifts.length ? v : null; }
 
 function renderCalendarBlock() {
@@ -532,22 +536,28 @@ function renderCalendarBlock() {
     const offset = (new Date(y, m - 1, 1).getDay() + 6) % 7;
     let cells = ['一','二','三','四','五','六','日'].map((w, i) => `<div class="cal-wk ${i>=5?'wk-end':''}">${w}</div>`).join('');
     for (let i = 0; i < offset; i++) cells += '<div class="cell empty"></div>';
-    for (let d = 1; d <= totalDays; d++) {
-      const ds = `${y}-${pad(m)}-${pad(d)}`, wd = new Date(y, m - 1, d).getDay(), info = dayInfo(ds);
-      let cls = 'cell' + (!info ? ' off' : '') + (ds === TODAY ? ' today' : '') + (ds === selectedDate ? ' selected' : '') + (ds < TODAY ? ' past' : '');
-      let inner = `<div class="c-num">${d}</div>`;
+    const cellOf = (yy, mm, d, next) => {
+      const ds = `${yy}-${pad(mm)}-${pad(d)}`, wd = new Date(yy, mm - 1, d).getDay(), info = dayInfo(ds), off = eveOff(ds);
+      let cls = 'cell' + (!info ? ' off' : '') + (next ? ' nextm' : '') + (ds === TODAY ? ' today' : '') + (ds === selectedDate ? ' selected' : '') + (ds < TODAY ? ' past' : '');
+      let inner = `<div class="c-num">${next && d === 1 ? mm + '/1' : d}</div>`;
       if (info) {
         const am = info.shifts.find(s => s.session === '上午') || null, pm = info.shifts.find(s => s.session === '下午') || null, ev = info.shifts.filter(s => s.session === '晚上');
         if (wd === 6 || wd === 0) { inner += renderShiftBar(ds, am) + renderShiftBar(ds, pm); ev.forEach(e => inner += renderShiftBar(ds, e)); }
         else if (ev.length) { inner += renderShiftBar(ds, am || pm) + ev.map(e => renderShiftBar(ds, e)).join(''); }
         else inner += info.shifts.map(sh => renderShiftBar(ds, sh)).join('');
       }
-      cells += `<div class="${cls}" data-pick="${ds}">${inner}</div>`;
-    }
+      if (off) inner += (info ? '' : '<div class="sbar blank">&nbsp;</div>') + '<div class="sbar rest">晚 休診</div>';
+      return `<div class="${cls}" data-pick="${ds}">${inner}</div>`;
+    };
+    for (let d = 1; d <= totalDays; d++) cells += cellOf(y, m, d, false);
+    // 下個月接在後面：補滿最後一排，再多一個禮拜
+    const tail = (7 - (offset + totalDays) % 7) % 7 + 7, ny = m === 12 ? y + 1 : y, nm = m === 12 ? 1 : m + 1;
+    for (let d = 1; d <= tail; d++) cells += cellOf(ny, nm, d, true);
     const selInfo = dayInfo(selectedDate);
     let panelHtml;
+    const selOff = eveOff(selectedDate);
     if (!selInfo) {
-      panelHtml = `<div class="day-panel"><div class="dp-head"><div class="dp-date">${fmtDate(selectedDate)}</div><div class="dp-hint">這天沒排君悅／柏亞診</div></div>${canReportLeave ? '<div class="dp-hint">點月曆上有班的日子，可回報不能上班。</div>' : ''}</div>`;
+      panelHtml = `<div class="day-panel"><div class="dp-head"><div class="dp-date">${fmtDate(selectedDate)}</div><div class="dp-hint">${selOff ? `這天晚上休診（${selOff.join('、')}）` : '這天沒排君悅／柏亞診'}</div></div>${canReportLeave ? '<div class="dp-hint">點月曆上有班的日子，可回報不能上班。</div>' : ''}</div>`;
     } else if (canReportLeave) {
       const past = selectedDate < TODAY;
       const btns = selInfo.shifts.map(sh => {
@@ -570,8 +580,9 @@ function renderCalendarBlock() {
   } else {
     let rows = '';
     for (let d = 1; d <= totalDays; d++) {
-      const ds = `${y}-${pad(m)}-${pad(d)}`, info = dayInfo(ds);
+      const ds = `${y}-${pad(m)}-${pad(d)}`, info = dayInfo(ds) || (eveOff(ds) ? { shifts: [] } : null), off = eveOff(ds);
       if (!info || ds < TODAY) continue;
+      const offChip = off ? `<span class="lchip" style="color:var(--muted);border:1px dashed var(--line)">晚上休診（${off.join('、')}）</span>` : '';
       const chips = info.shifts.map(sh => {
         const id = `${ds}|${sh.clinic}|${sh.session}`, isLv = state.leaves.some(l => l.id === id);
         const cCls = isLv ? 'lv' : (sh.clinic === '君悅' ? 'jy' : 'by');
@@ -580,7 +591,8 @@ function renderCalendarBlock() {
           ? `<button class="lchip ${cCls}" data-toggle-leave="${esc(id)}" data-date="${ds}" data-clinic="${sh.clinic}" data-ses="${sh.session}">${label}</button>`
           : `<span class="lchip ${cCls}">${label}</span>`;
       }).join('');
-      rows += `<div class="list-day-wrap"><div class="list-day"><div class="list-date">${fmtDate(ds)}${ds===TODAY?' <span style="color:var(--jy);font-size:11px">今天</span>':''}</div><div class="list-shifts">${chips}</div></div></div>`;
+      const allChips = chips + offChip;
+      rows += `<div class="list-day-wrap"><div class="list-day"><div class="list-date">${fmtDate(ds)}${ds===TODAY?' <span style="color:var(--jy);font-size:11px">今天</span>':''}</div><div class="list-shifts">${allChips}</div></div></div>`;
     }
     bodyHtml = `<div style="padding:7px 14px;font-size:12px;color:var(--muted);background:var(--soft);border-bottom:1px solid var(--line)">${canReportLeave ? '點時段切換請假' : '班表唯讀'}</div><div>${rows || '<div class="none">這個月沒有班了</div>'}</div>`;
   }
