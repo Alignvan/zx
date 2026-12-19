@@ -103,6 +103,8 @@
   }
   .sec-hd.alert{background:var(--red-bg);color:var(--red)}
 
+  .extra{margin:6px 2px 18px;font-size:12.5px;color:var(--muted)}
+  .extra a{color:var(--muted);text-decoration:underline}
   .quick-bar{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
   .qbtn{
     display:flex;align-items:center;justify-content:center;gap:6px;
@@ -403,7 +405,7 @@
 // 資料在找牙套網頁同一個 Google 程式（?api=1&z=…）；網址 z= 決定身分（謝醫師／紫弦）。GitHub 只放這個外殼，不放資料。
 // 改這個檔要改 VER（手機會自動換新版）。
 const API = 'https://script.google.com/macros/s/AKfycby8MsLEAkGO_SRgHMQFzlC0l-1leYhMgbVq7SzHGZt1dJY9hLu-wJzJ3oZNEySo6T2V/exec';
-const VER = '2026-12-19f';
+const VER = '2026-12-19g';
 const SAVE = 'zxData';
 const DEMO = new URLSearchParams(location.search).has('demo');  // 試色用：?demo=1 假資料，不連 Google、不用密碼（&who=紫弦 看紫弦畫面）
 let KEY = DEMO ? '' : (new URLSearchParams(location.search).get('z') || '');
@@ -696,10 +698,10 @@ function render() {
       <div><h1>謝醫師 × 紫弦 跟診板</h1><div style="font-size:13px;color:var(--muted)">目前身分：${whoPill(WHO)}　君悅・柏亞</div></div>
       <div class="upd">班表更新<br>${esc((data.sched && data.sched.upd) || '—')}${stale ? '<br>更新中…' : ''}</div>
     </div>
-    ${links.length ? `<div class="quick-bar">${links.map(([c, u]) => `<a class="qbtn ${c==='君悅'?'jy':'by'}" href="${esc(u)}" target="_blank">${esc(c)}找牙套 ↗</a>`).join('')}</div>` : ''}
     ${renderCalendarBlock()}
     ${renderStockBlock()}
-    ${renderMessageBoard()}`;
+    ${renderMessageBoard()}
+    ${links.length ? `<div class="extra">其他：${links.map(([c, u]) => `<a href="${esc(u)}" target="_blank">${esc(c)}找牙套 ↗</a>`).join('　')}</div>` : ''}`;
   const ci = document.getElementById('customItemInput');
   if (ci) ci.addEventListener('input', ev => { customItemText = ev.target.value; });
   const mi = document.getElementById('msgInput');
