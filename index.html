@@ -6,6 +6,13 @@
 <meta name="color-scheme" content="light dark">
 <title>跟診板</title>
 <link rel="apple-touch-icon" href="icon.png">
+<meta name="description" content="班表・請假・缺料・留言">
+<meta property="og:title" content="紫弦跟診專用">
+<meta property="og:description" content="班表・請假・缺料・留言">
+<meta property="og:image" content="https://alignvan.github.io/zx/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:type" content="website">
 <meta name="apple-mobile-web-app-title" content="跟診板">
 <style>
   :root{
@@ -405,7 +412,7 @@
 // 資料在找牙套網頁同一個 Google 程式（?api=1&z=…）；網址 z= 決定身分（謝醫師／紫弦）。GitHub 只放這個外殼，不放資料。
 // 改這個檔要改 VER（手機會自動換新版）。
 const API = 'https://script.google.com/macros/s/AKfycby8MsLEAkGO_SRgHMQFzlC0l-1leYhMgbVq7SzHGZt1dJY9hLu-wJzJ3oZNEySo6T2V/exec';
-const VER = '2026-12-19g';
+const VER = '2026-12-19h';
 const SAVE = 'zxData';
 const DEMO = new URLSearchParams(location.search).has('demo');  // 試色用：?demo=1 假資料，不連 Google、不用密碼（&who=紫弦 看紫弦畫面）
 let KEY = DEMO ? '' : (new URLSearchParams(location.search).get('z') || '');
