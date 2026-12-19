@@ -208,24 +208,19 @@
   .sbar.by{background:var(--by-bg);color:var(--by-txt);border-left:3px solid var(--by)}
   .sbar.lv{background:var(--red);color:#fff;border-left:3px solid #8a0000}
   .sbar.rest{background:transparent;color:var(--muted);border:1px dashed var(--line)}
-  /* 月曆配色 1/2/3（深色模式），預設 nextm 樣式 */
-  .cell.nextm{background:rgba(56,182,196,.13)}
-  .cell.nextm .c-num{color:var(--teal)}
-  html.dark .th .cal-grid{background:var(--g-bg)}
-  html.dark .th .cell{background:var(--c-bg)}
-  html.dark .th .c-num{color:var(--c-num)}
-  html.dark .th .cell.empty{background:transparent}
-  html.dark .th2 .cal-legend .dot[style*="--jy"]{background:#2f6fe4!important}
-  html.dark .th2 .cal-legend .dot[style*="--by"]{background:#e2761a!important}
-  html.dark .th .cell.we .c-num{color:var(--c-we)}
-  html.dark .th .cell.today{border-color:var(--c-today)}
-  html.dark .th .cell.today .c-num{color:var(--c-today)}
-  html.dark .th .cell.nextm{background:var(--nm-bg);border:1.5px var(--nm-bs) var(--nm-bd)}
-  html.dark .th .cell.nextm .c-num{color:var(--nm-num)}
-  html.dark .th .sbar.rest{color:var(--rest);border-color:var(--rest)}
-  html.dark .th2{--g-bg:#0e0e10;--c-bg:#1e1e21;--c-num:#f2f2f7;--c-we:#ff9f6b;--c-today:#ffffff;
-    --nm-bg:transparent;--nm-bd:#44444c;--nm-bs:dashed;--nm-num:#7c7c85;
-    --jy:#a9c8ff;--jy-bg:#2f6fe4;--jy-txt:#ffffff;--by:#ffcf9c;--by-bg:#e2761a;--by-txt:#ffffff;--rest:#62626a}
+  /* 月曆顏色：變數都在 colors.css（淺色、深色各一組），這裡只用變數。Gemini 改 colors.css 就好 */
+  .th .cal-grid{background:var(--g-bg)}
+  .th .cell{background:var(--c-bg)}
+  .th .cell.empty{background:transparent}
+  .th .c-num{color:var(--c-num)}
+  .th .cell.we .c-num{color:var(--c-we)}
+  .th .cell.today{border-color:var(--c-today)}
+  .th .cell.today .c-num{color:var(--c-today)}
+  .th .cell.nextm{background:var(--nm-bg);border:1.5px var(--nm-bs) var(--nm-bd)}
+  .th .cell.nextm .c-num{color:var(--nm-num)}
+  .th .sbar.rest{color:var(--rest);border-color:var(--rest)}
+  .th .cal-legend .dot[style*="--jy"]{background:var(--jy-bg)!important}
+  .th .cal-legend .dot[style*="--by"]{background:var(--by-bg)!important}
   .sbar.blank{background:transparent;color:transparent;border:1px dashed transparent;pointer-events:none}
 
   /* 列表模式 */
@@ -388,6 +383,15 @@
   .cell.past{opacity:.45}
   .sbtn[disabled]{opacity:.5;cursor:default}
 </style>
+<script>
+// 顏色檔：預設 colors.css；試色用 ?css=試色/xxx.css（只能同資料夾的檔）。每 5 分鐘換一次網址，手機才會拿到新顏色
+(function () {
+  const q = new URLSearchParams(location.search); let css = q.get('css') || 'colors.css';
+  if (!/^[\w\u4e00-\u9fff\/.-]+\.css$/.test(css) || css.includes('..')) css = 'colors.css';
+  const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = css + '?t=' + Math.floor(Date.now() / 300000);
+  document.head.appendChild(l);
+})();
+</script>
 </head>
 <body>
 
@@ -399,9 +403,10 @@
 // 資料在找牙套網頁同一個 Google 程式（?api=1&z=…）；網址 z= 決定身分（謝醫師／紫弦）。GitHub 只放這個外殼，不放資料。
 // 改這個檔要改 VER（手機會自動換新版）。
 const API = 'https://script.google.com/macros/s/AKfycby8MsLEAkGO_SRgHMQFzlC0l-1leYhMgbVq7SzHGZt1dJY9hLu-wJzJ3oZNEySo6T2V/exec';
-const VER = '2026-12-19e';
+const VER = '2026-12-19f';
 const SAVE = 'zxData';
-let KEY = new URLSearchParams(location.search).get('z') || '';
+const DEMO = new URLSearchParams(location.search).has('demo');  // 試色用：?demo=1 假資料，不連 Google、不用密碼（&who=紫弦 看紫弦畫面）
+let KEY = DEMO ? '' : (new URLSearchParams(location.search).get('z') || '');
 try { if (KEY) localStorage.setItem('zxKey', KEY); else KEY = localStorage.getItem('zxKey') || ''; } catch (e) {}
 fetch(location.pathname + '?nc=' + Date.now(), {cache: 'no-store'}).then(r => r.text()).then(t => {
   const m = t.match(/const VER = '([^']+)'/);
@@ -432,7 +437,6 @@ let MONTHS = [];
 const pad = n => String(n).padStart(2, '0');
 const td = new Date();
 const TODAY = `${td.getFullYear()}-${pad(td.getMonth()+1)}-${pad(td.getDate())}`;
-const nmColor = '2';  // 2026-12-19 醫師選配色 2（高對比實色）
 let calMode = 'grid', monthIdx = 0, selectedDate = TODAY;
 let stockLoc = '君悅', customItemText = '', draftClinic = '君悅', draftText = '', replyOpenId = null;
 
@@ -463,6 +467,7 @@ function applyLocal(op, a) {
   else if (op === 'msg_reply') { const m = state.msgs.find(x => x.id === a.id); if (m) { m.replies = m.replies || []; m.replies.push({ by: who, text: a.text, at }); } }
 }
 function act(op, a, msg) {
+  if (DEMO) { applyLocal(op, a); render(); showToast(msg + '（試色模式，不存檔）'); return; }
   applyLocal(op, a); busy++; render(); showToast(msg + '（存檔中…）');
   fetch(API, { method: 'POST', body: JSON.stringify({ act: 'zx', z: KEY, op, args: a }) })
     .then(r => r.json()).then(r => {
@@ -628,7 +633,7 @@ function renderCalendarBlock() {
       </div>`).join('')
     : `<div class="none">近期紫弦沒有請假</div>`;
   return `
-    <div class="box box-cal th th${nmColor}">
+    <div class="box box-cal th">
       <div class="hd"><span>${canReportLeave ? '謝醫師班表・請假' : '謝醫師班表・紫弦請假狀態'}</span>
         <div class="cal-mode-wrap"><button class="cal-mode-btn ${calMode==='grid'?'on':''}" data-cal-mode="grid">月曆</button><button class="cal-mode-btn ${calMode==='list'?'on':''}" data-cal-mode="list">列表</button></div></div>
       <div class="cal-bar">
@@ -703,7 +708,8 @@ function render() {
   if (ri) ri.focus(); else if (keep) { const k = document.getElementById(keep); if (k) { k.focus(); try { k.setSelectionRange(k.value.length, k.value.length); } catch (e) {} } }
 }
 
-if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.classList.add('dark');
+const MODE = new URLSearchParams(location.search).get('mode');  // 試色用：?mode=light／dark 強制淺色／深色
+if (MODE === 'dark' || (MODE !== 'light' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark');
 
 document.getElementById('app').addEventListener('click', ev => {
   const t = ev.target;
@@ -776,7 +782,23 @@ document.getElementById('app').addEventListener('click', ev => {
   }
 });
 
+function demoData() {
+  const d0 = new Date(td.getFullYear(), td.getMonth(), 1), days = {}, f = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+  for (let i = 0; i < 75; i++) {
+    const d = new Date(d0.getFullYear(), d0.getMonth(), 1 + i), w = d.getDay(), ds = f(d);
+    if (w === 3) days[ds] = i % 21 === 9 ? { eveOff: ['君悅'] } : { shifts: [{ clinic: '君悅', session: '晚上' }] };
+    if (w === 4) days[ds] = { shifts: [{ clinic: '柏亞', session: '晚上' }] };
+    if (w === 6 && i % 14 < 7) days[ds] = { shifts: [{ clinic: '君悅', session: '上午' }, { clinic: '柏亞', session: '下午' }] };
+  }
+  const end = new Date(d0.getFullYear(), d0.getMonth() + 2, 0), lvDay = Object.keys(days).find(k => k > TODAY && days[k].shifts);
+  return { who: new URLSearchParams(location.search).get('who') === '紫弦' ? '紫弦' : '謝醫師',
+    sched: { start: f(d0), end: f(end), days, boxLinks: ['#', '#'] },
+    state: { shortages: [{ key: '君悅|resin', loc: '君悅', itemId: 'resin', label: '黏矯正器樹脂（Resin）', by: '紫弦', at: '12/19 10:00' }], clearLogs: [],
+      leaves: lvDay ? [{ id: `${lvDay}|${days[lvDay].shifts[0].clinic}|${days[lvDay].shifts[0].session}`, date: lvDay, clinic: days[lvDay].shifts[0].clinic, session: days[lvDay].shifts[0].session, at: '12/19 10:00', ack: false }] : [],
+      msgs: [{ id: 'm1', clinic: '君悅', author: '紫弦', text: '（試色用假留言）', at: '12/19 10:00', done: false, doneBy: '', replies: [] }] } };
+}
 function load() {
+  if (DEMO) { useData(demoData()); render(); return; }
   if (!KEY) { data = { err: '網址不完整' }; render(); return; }
   fetch(API + '?api=1&z=' + encodeURIComponent(KEY)).then(r => r.json()).then(d => {
     if (busy) return;                          // 正在存檔就不蓋掉畫面
@@ -786,7 +808,7 @@ function load() {
     render();
   }).catch(() => { stale = false; render(); });
 }
-try { const old = JSON.parse(localStorage.getItem(SAVE) || 'null'); if (old && !old.err && old.who) { useData(old); stale = true; render(); } } catch (e) {}
+try { const old = DEMO ? null : JSON.parse(localStorage.getItem(SAVE) || 'null'); if (old && !old.err && old.who) { useData(old); stale = true; render(); } } catch (e) {}
 load();
 setInterval(() => { if (document.visibilityState === 'visible' && !busy && !document.activeElement.matches('input,textarea')) load(); }, 60000);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') load(); });

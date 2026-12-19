@@ -1,0 +1,19 @@
+/* 跟診板月曆顏色（2026-12-19 醫師選「高對比實色」）
+   只改這個檔的色碼就能換顏色；上面一組是淺色模式、下面一組是深色模式。
+   g-bg 月曆底　c-bg 日期格　c-num 日期字　c-we 週末日期字　c-today 今天框
+   nm-* 下個月的格子（bg 底、bd 框線色、bs 框線樣式 solid／dashed、num 日期字）
+   jy* 君悅色條（jy 左邊細線、jy-bg 底、jy-txt 字）　by* 柏亞色條　rest「晚 休診」 */
+.th{
+  --g-bg:#ffffff; --c-bg:#f2f2f5; --c-num:#1c1c1e; --c-we:#d9590b; --c-today:#1f5fd6;
+  --nm-bg:transparent; --nm-bd:#c7c7cc; --nm-bs:dashed; --nm-num:#a1a1a8;
+  --jy:#1547a3; --jy-bg:#2c6ddb; --jy-txt:#ffffff;
+  --by:#9e4700; --by-bg:#e07a1f; --by-txt:#ffffff;
+  --rest:#a1a1a8;
+}
+html.dark .th{
+  --g-bg:#0e0e10; --c-bg:#1e1e21; --c-num:#f2f2f7; --c-we:#ff9f6b; --c-today:#ffffff;
+  --nm-bg:transparent; --nm-bd:#44444c; --nm-bs:dashed; --nm-num:#7c7c85;
+  --jy:#a9c8ff; --jy-bg:#2f6fe4; --jy-txt:#ffffff;
+  --by:#ffcf9c; --by-bg:#e2761a; --by-txt:#ffffff;
+  --rest:#62626a;
+}
