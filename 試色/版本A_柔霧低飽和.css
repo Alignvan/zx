@@ -1,0 +1,16 @@
+/* 版本 A：柔霧低飽和（莫蘭迪霧感，久看不刺眼）
+   上面一組淺色模式、下面一組深色模式。 */
+.th{
+  --g-bg:#fafafc; --c-bg:#f0f1f5; --c-num:#2b2d38; --c-we:#c9653b; --c-today:#3b6ea5;
+  --nm-bg:#f7f7fa; --nm-bd:#d5d7e0; --nm-bs:dashed; --nm-num:#9ca0ad;
+  --jy:#2f557f; --jy-bg:#4a77a8; --jy-txt:#ffffff;
+  --by:#96532c; --by-bg:#c97b4b; --by-txt:#ffffff;
+  --rest:#9ba0ad;
+}
+html.dark .th{
+  --g-bg:#121316; --c-bg:#1e2026; --c-num:#e5e7ef; --c-we:#e69b75; --c-today:#8ab4f8;
+  --nm-bg:#16181d; --nm-bd:#3a3e4a; --nm-bs:dashed; --nm-num:#737887;
+  --jy:#9dc4f0; --jy-bg:#3c638f; --jy-txt:#f5f8fc;
+  --by:#f0bfa0; --by-bg:#a86036; --by-txt:#fff7f2;
+  --rest:#686d7a;
+}

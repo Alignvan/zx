@@ -1,0 +1,16 @@
+/* 版本 C：奶油暖紙（溫潤護眼手帳感，丹寧藍配焦糖橘）
+   上面一組淺色模式、下面一組深色模式。 */
+.th{
+  --g-bg:#fbf8f3; --c-bg:#f2ece2; --c-num:#2e2822; --c-we:#b85828; --c-today:#2d5d8a;
+  --nm-bg:#f7f3eb; --nm-bd:#d8cfc0; --nm-bs:dashed; --nm-num:#a69c8e;
+  --jy:#23496d; --jy-bg:#366896; --jy-txt:#ffffff;
+  --by:#8f4a16; --by-bg:#c97328; --by-txt:#ffffff;
+  --rest:#a69c8e;
+}
+html.dark .th{
+  --g-bg:#141210; --c-bg:#211e1a; --c-num:#f0eae0; --c-we:#eb9c65; --c-today:#e8d7be;
+  --nm-bg:#191714; --nm-bd:#443d35; --nm-bs:dashed; --nm-num:#80766a;
+  --jy:#9bc5eb; --jy-bg:#2e5b85; --jy-txt:#f7fafe;
+  --by:#f2bc85; --by-bg:#b05f1b; --by-txt:#fff8f0;
+  --rest:#6b6258;
+}

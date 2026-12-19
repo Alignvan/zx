@@ -1,0 +1,16 @@
+/* 版本 F：淡底藍綠（Apple 淡底深字冷色版，冰藍配薄荷綠，與請假紅條反差最大）
+   上面一組淺色模式、下面一組深色模式。 */
+.th{
+  --g-bg:#ffffff; --c-bg:#f4f7f9; --c-num:#1c242b; --c-we:#0f766e; --c-today:#0284c7;
+  --nm-bg:#f8fafb; --nm-bd:#d5dfe6; --nm-bs:solid; --nm-num:#97a6b2;
+  --jy:#0284c7; --jy-bg:#e0f2fe; --jy-txt:#0c4a6e;
+  --by:#0d9488; --by-bg:#ccfbf1; --by-txt:#115e59;
+  --rest:#97a6b2;
+}
+html.dark .th{
+  --g-bg:#0d1014; --c-bg:#191f26; --c-num:#ecf2f7; --c-we:#5eead4; --c-today:#38bdf8;
+  --nm-bg:#13171d; --nm-bd:#2d3742; --nm-bs:solid; --nm-num:#6c7a86;
+  --jy:#38bdf8; --jy-bg:#123047; --jy-txt:#bae6fd;
+  --by:#2dd4bf; --by-bg:#103330; --by-txt:#99f6e4;
+  --rest:#63707c;
+}

@@ -1,0 +1,16 @@
+/* 版本 B：藍綠清新（診所藍配松石綠，避開橘色，與請假紅條反差最大）
+   上面一組淺色模式、下面一組深色模式。 */
+.th{
+  --g-bg:#ffffff; --c-bg:#f2f5f7; --c-num:#1c262b; --c-we:#2b7a78; --c-today:#1d5fc4;
+  --nm-bg:transparent; --nm-bd:#c8d3da; --nm-bs:dashed; --nm-num:#95a3ad;
+  --jy:#16499e; --jy-bg:#2a6bd4; --jy-txt:#ffffff;
+  --by:#0b5d56; --by-bg:#148f84; --by-txt:#ffffff;
+  --rest:#95a3ad;
+}
+html.dark .th{
+  --g-bg:#0d1114; --c-bg:#1a2025; --c-num:#eef3f7; --c-we:#67d5c9; --c-today:#7ab3ff;
+  --nm-bg:transparent; --nm-bd:#37424b; --nm-bs:dashed; --nm-num:#6f7d88;
+  --jy:#a6cbff; --jy-bg:#2763c2; --jy-txt:#ffffff;
+  --by:#8ce8dd; --by-bg:#127d73; --by-txt:#ffffff;
+  --rest:#62707a;
+}

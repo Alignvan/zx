@@ -1,0 +1,16 @@
+/* 版本 G：北歐森系（鼠尾草綠配暖沙駝，溫潤耐看、跳脫藍橘框架）
+   上面一組淺色模式、下面一組深色模式。 */
+.th{
+  --g-bg:#f9faf7; --c-bg:#eef1ea; --c-num:#252b26; --c-we:#9e622b; --c-today:#2f6b4e;
+  --nm-bg:#f4f6f1; --nm-bd:#cfd6c9; --nm-bs:dashed; --nm-num:#929c8d;
+  --jy:#214a35; --jy-bg:#387255; --jy-txt:#ffffff;
+  --by:#6e461b; --by-bg:#9e652b; --by-txt:#ffffff;
+  --rest:#929c8d;
+}
+html.dark .th{
+  --g-bg:#101311; --c-bg:#1b201c; --c-num:#eaf0ea; --c-we:#e6b17a; --c-today:#7fd4a6;
+  --nm-bg:#141815; --nm-bd:#364038; --nm-bs:dashed; --nm-num:#738075;
+  --jy:#8fd9b2; --jy-bg:#2d6347; --jy-txt:#f2fbf6;
+  --by:#f0c492; --by-bg:#945e27; --by-txt:#fff8f0;
+  --rest:#667369;
+}

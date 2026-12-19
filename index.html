@@ -85,6 +85,13 @@
   .who-btn.on.u-dr{border-color:var(--purple);background:var(--purple-bg);color:var(--purple)}
 
   .wrap{max-width:540px;margin:0 auto;padding:12px}
+  .tbar-wrap{max-width:540px;margin:0 auto;padding:10px 12px 0}
+  .tbar{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px}
+  .tbar::-webkit-scrollbar{display:none}
+  .tbar:empty{display:none}
+  .tchip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--sub);border-radius:14px;padding:5px 11px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap}
+  .tchip.on{background:var(--text);color:var(--card);border-color:var(--text)}
+  .tlabel{flex:none;align-self:center;font-size:12px;color:var(--muted);font-weight:700}
   .head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:10px}
   h1{font-size:21px;margin:3px 0 2px}
   .upd{font-size:12px;color:var(--muted);text-align:right;margin-top:4px;line-height:1.4;flex:none}
@@ -399,11 +406,17 @@
   if (!/^[\w\u4e00-\u9fff\/.-]+\.css$/.test(css) || css.includes('..')) css = 'colors.css';
   const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = css + '?t=' + Math.floor(Date.now() / 300000);
   document.head.appendChild(l);
+  // 試色列選的版本（各自手機記住）；網址有 ?css= 就以網址為準
+  const t = document.createElement('link'); t.rel = 'stylesheet'; t.id = 'themeCss';
+  let pick = ''; try { pick = localStorage.getItem('zxTheme') || ''; } catch (e) {}
+  if (!q.get('css') && /^試色\/[\w\u4e00-\u9fff.-]+\.css$/.test(pick)) t.href = pick + '?t=' + Math.floor(Date.now() / 300000);
+  document.head.appendChild(t);
 })();
 </script>
 </head>
 <body>
 
+<div class="tbar-wrap"><div class="tbar" id="tbar"></div></div>
 <div class="wrap" id="app"><div class="none">讀取中…</div></div>
 <div class="toast" id="toast"></div>
 
@@ -412,7 +425,7 @@
 // 資料在找牙套網頁同一個 Google 程式（?api=1&z=…）；網址 z= 決定身分（謝醫師／紫弦）。GitHub 只放這個外殼，不放資料。
 // 改這個檔要改 VER（手機會自動換新版）。
 const API = 'https://script.google.com/macros/s/AKfycby8MsLEAkGO_SRgHMQFzlC0l-1leYhMgbVq7SzHGZt1dJY9hLu-wJzJ3oZNEySo6T2V/exec';
-const VER = '2026-12-19h';
+const VER = '2026-12-19i';
 const SAVE = 'zxData';
 const DEMO = new URLSearchParams(location.search).has('demo');  // 試色用：?demo=1 假資料，不連 Google、不用密碼（&who=紫弦 看紫弦畫面）
 let KEY = DEMO ? '' : (new URLSearchParams(location.search).get('z') || '');
@@ -806,6 +819,27 @@ function demoData() {
       leaves: lvDay ? [{ id: `${lvDay}|${days[lvDay].shifts[0].clinic}|${days[lvDay].shifts[0].session}`, date: lvDay, clinic: days[lvDay].shifts[0].clinic, session: days[lvDay].shifts[0].session, at: '12/19 10:00', ack: false }] : [],
       msgs: [{ id: 'm1', clinic: '君悅', author: '紫弦', text: '（試色用假留言）', at: '12/19 10:00', done: false, doneBy: '', replies: [] }] } };
 }
+// 試色列：讀 試色/清單.json（Gemini 加版本時改這份），點一下換月曆顏色，各自手機記住
+function themeBar() {
+  const bar = document.getElementById('tbar'), lk = document.getElementById('themeCss');
+  if (new URLSearchParams(location.search).get('css')) return;
+  fetch('試色/清單.json?t=' + Math.floor(Date.now() / 300000)).then(r => r.json()).then(list => {
+    let cur = ''; try { cur = localStorage.getItem('zxTheme') || ''; } catch (e) {}
+    if (!list.some(x => x.file === cur)) cur = '';
+    const draw = () => {
+      bar.innerHTML = '<span class="tlabel">月曆顏色</span>' + list.map(x => `<button class="tchip ${x.file === cur ? 'on' : ''}" data-tf="${esc(x.file)}">${esc(x.name)}</button>`).join('');
+      const on = bar.querySelector('.tchip.on'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'center' });
+    };
+    draw();
+    bar.addEventListener('click', ev => {
+      const b = ev.target.closest('[data-tf]'); if (!b) return;
+      cur = b.dataset.tf; try { localStorage.setItem('zxTheme', cur); } catch (e) {}
+      if (cur) lk.href = cur + '?t=' + Math.floor(Date.now() / 300000); else lk.removeAttribute('href');
+      draw();
+    });
+  }).catch(() => {});
+}
+themeBar();
 function load() {
   if (DEMO) { useData(demoData()); render(); return; }
   if (!KEY) { data = { err: '網址不完整' }; render(); return; }

@@ -1,0 +1,16 @@
+/* 版本 H：海軍香檳（沉穩午夜海軍藍配香檳金，俐落商務高質感）
+   上面一組淺色模式、下面一組深色模式。 */
+.th{
+  --g-bg:#ffffff; --c-bg:#f1f3f6; --c-num:#172030; --c-we:#9e6e08; --c-today:#1e3a5f;
+  --nm-bg:transparent; --nm-bd:#c6cdd8; --nm-bs:dashed; --nm-num:#949eae;
+  --jy:#0e2038; --jy-bg:#1e3f6e; --jy-txt:#ffffff;
+  --by:#6e4d00; --by-bg:#a37308; --by-txt:#ffffff;
+  --rest:#949eae;
+}
+html.dark .th{
+  --g-bg:#0b0d12; --c-bg:#171b24; --c-num:#edf1f8; --c-we:#f0c75e; --c-today:#93c5fd;
+  --nm-bg:transparent; --nm-bd:#353d4e; --nm-bs:dashed; --nm-num:#727d91;
+  --jy:#93c5fd; --jy-bg:#244c82; --jy-txt:#ffffff;
+  --by:#fde68a; --by-bg:#9c6e0a; --by-txt:#fffdf5;
+  --rest:#616c7f;
+}

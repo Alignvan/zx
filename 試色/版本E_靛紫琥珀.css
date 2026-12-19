@@ -1,0 +1,16 @@
+/* 版本 E：靛紫琥珀（高識別實色進階版，沉穩靛紫配亮琥珀橘）
+   上面一組淺色模式、下面一組深色模式。 */
+.th{
+  --g-bg:#ffffff; --c-bg:#f3f3f7; --c-num:#1c1c22; --c-we:#c76a00; --c-today:#4f46e5;
+  --nm-bg:transparent; --nm-bd:#c8c8d4; --nm-bs:dashed; --nm-num:#9c9cab;
+  --jy:#312e81; --jy-bg:#4f46e5; --jy-txt:#ffffff;
+  --by:#92400e; --by-bg:#d97706; --by-txt:#ffffff;
+  --rest:#9c9cab;
+}
+html.dark .th{
+  --g-bg:#0d0d11; --c-bg:#1c1c24; --c-num:#f2f2fa; --c-we:#fbbf24; --c-today:#a5b4fc;
+  --nm-bg:transparent; --nm-bd:#3d3d4d; --nm-bs:dashed; --nm-num:#78788c;
+  --jy:#c7d2fe; --jy-bg:#4f46e5; --jy-txt:#ffffff;
+  --by:#fde68a; --by-bg:#c96a08; --by-txt:#ffffff;
+  --rest:#646475;
+}

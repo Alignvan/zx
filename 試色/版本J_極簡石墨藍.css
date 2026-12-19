@@ -1,0 +1,16 @@
+/* 版本 J：極簡石墨藍（極簡黑白灰底，石墨炭配天青藍，無多餘色干擾）
+   上面一組淺色模式、下面一組深色模式。 */
+.th{
+  --g-bg:#ffffff; --c-bg:#f4f4f6; --c-num:#18181b; --c-we:#0284c7; --c-today:#18181b;
+  --nm-bg:transparent; --nm-bd:#d4d4d8; --nm-bs:solid; --nm-num:#a1a1aa;
+  --jy:#111827; --jy-bg:#374151; --jy-txt:#ffffff;
+  --by:#075985; --by-bg:#0377b5; --by-txt:#ffffff;
+  --rest:#a1a1aa;
+}
+html.dark .th{
+  --g-bg:#09090b; --c-bg:#18181b; --c-num:#f4f4f5; --c-we:#38bdf8; --c-today:#ffffff;
+  --nm-bg:transparent; --nm-bd:#34343a; --nm-bs:solid; --nm-num:#71717a;
+  --jy:#d4d4d8; --jy-bg:#4b5563; --jy-txt:#ffffff;
+  --by:#7dd3fc; --by-bg:#0369a1; --by-txt:#ffffff;
+  --rest:#63636c;
+}

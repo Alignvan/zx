@@ -1,0 +1,16 @@
+/* 版本 D：淡底深字（Apple 行事曆輕盈風，淺色底配深字與醒目左條）
+   上面一組淺色模式、下面一組深色模式。 */
+.th{
+  --g-bg:#ffffff; --c-bg:#f6f6f8; --c-num:#1c1c1e; --c-we:#d4580a; --c-today:#2563eb;
+  --nm-bg:#fafafa; --nm-bd:#dcdce2; --nm-bs:solid; --nm-num:#a6a6ae;
+  --jy:#2563eb; --jy-bg:#dbeafe; --jy-txt:#1e3a8a;
+  --by:#ea580c; --by-bg:#ffedd5; --by-txt:#9a3412;
+  --rest:#a6a6ae;
+}
+html.dark .th{
+  --g-bg:#0e0e10; --c-bg:#1b1b1f; --c-num:#f2f2f7; --c-we:#ff9f5a; --c-today:#60a5fa;
+  --nm-bg:#141417; --nm-bd:#2f2f36; --nm-bs:solid; --nm-num:#6f6f78;
+  --jy:#60a5fa; --jy-bg:#172b4d; --jy-txt:#bfdbfe;
+  --by:#fb923c; --by-bg:#3f220c; --by-txt:#fed7aa;
+  --rest:#666670;
+}

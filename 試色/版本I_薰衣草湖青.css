@@ -1,0 +1,16 @@
+/* 版本 I：薰衣草湖青（優雅薰衣草紫配清透湖水青，柔和冷色系）
+   上面一組淺色模式、下面一組深色模式。 */
+.th{
+  --g-bg:#faf9fc; --c-bg:#f1eff7; --c-num:#231f30; --c-we:#0f7a8a; --c-today:#674cb5;
+  --nm-bg:#f6f5fa; --nm-bd:#d2cde2; --nm-bs:dashed; --nm-num:#9a94ad;
+  --jy:#432d85; --jy-bg:#6b52b8; --jy-txt:#ffffff;
+  --by:#0b5863; --by-bg:#138191; --by-txt:#ffffff;
+  --rest:#9a94ad;
+}
+html.dark .th{
+  --g-bg:#100f15; --c-bg:#1c1a25; --c-num:#efedf8; --c-we:#7ddbe6; --c-today:#c4b5fd;
+  --nm-bg:#15141d; --nm-bd:#3b364d; --nm-bs:dashed; --nm-num:#7c7691;
+  --jy:#c4b5fd; --jy-bg:#5c44a8; --jy-txt:#ffffff;
+  --by:#8ce5f0; --by-bg:#147482; --by-txt:#f2fdff;
+  --rest:#6c6680;
+}
