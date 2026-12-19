@@ -794,7 +794,7 @@ function demoData() {
   }
   const end = new Date(d0.getFullYear(), d0.getMonth() + 2, 0), lvDay = Object.keys(days).find(k => k > TODAY && days[k].shifts);
   return { who: new URLSearchParams(location.search).get('who') === '紫弦' ? '紫弦' : '謝醫師',
-    sched: { start: f(d0), end: f(end), days, boxLinks: ['#', '#'] },
+    sched: { start: f(d0), end: f(end), days, boxLinks: [['君悅', '#'], ['柏亞', '#']] },
     state: { shortages: [{ key: '君悅|resin', loc: '君悅', itemId: 'resin', label: '黏矯正器樹脂（Resin）', by: '紫弦', at: '12/19 10:00' }], clearLogs: [],
       leaves: lvDay ? [{ id: `${lvDay}|${days[lvDay].shifts[0].clinic}|${days[lvDay].shifts[0].session}`, date: lvDay, clinic: days[lvDay].shifts[0].clinic, session: days[lvDay].shifts[0].session, at: '12/19 10:00', ack: false }] : [],
       msgs: [{ id: 'm1', clinic: '君悅', author: '紫弦', text: '（試色用假留言）', at: '12/19 10:00', done: false, doneBy: '', replies: [] }] } };
