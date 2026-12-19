@@ -208,12 +208,28 @@
   .sbar.by{background:var(--by-bg);color:var(--by-txt);border-left:3px solid var(--by)}
   .sbar.lv{background:var(--red);color:#fff;border-left:3px solid #8a0000}
   .sbar.rest{background:transparent;color:var(--muted);border:1px dashed var(--line)}
-  .nmA .cell.nextm{background:var(--soft);border:1.5px dashed var(--line)}
-  .nmA .cell.nextm .c-num{color:var(--muted)}
-  .nmB .cell.nextm{background:rgba(56,182,196,.13)}
-  .nmB .cell.nextm .c-num{color:var(--teal)}
-  .nmC .cell.nextm{background:rgba(214,160,80,.13)}
-  .nmC .cell.nextm .c-num{color:#c99a52}
+  /* 月曆配色 1/2/3（深色模式），預設 nextm 樣式 */
+  .cell.nextm{background:rgba(56,182,196,.13)}
+  .cell.nextm .c-num{color:var(--teal)}
+  html.dark .th .cal-grid{background:var(--g-bg)}
+  html.dark .th .cell{background:var(--c-bg)}
+  html.dark .th .c-num{color:var(--c-num)}
+  html.dark .th .cell.empty{background:transparent}
+  html.dark .th .cell.we .c-num{color:var(--c-we)}
+  html.dark .th .cell.today{border-color:var(--c-today)}
+  html.dark .th .cell.today .c-num{color:var(--c-today)}
+  html.dark .th .cell.nextm{background:var(--nm-bg);border:1.5px var(--nm-bs) var(--nm-bd)}
+  html.dark .th .cell.nextm .c-num{color:var(--nm-num)}
+  html.dark .th .sbar.rest{color:var(--rest);border-color:var(--rest)}
+  html.dark .th1{--g-bg:#17191d;--c-bg:#23262c;--c-num:#cdd2db;--c-we:#f0a35e;--c-today:#6aa6ff;
+    --nm-bg:#1a2c30;--nm-bd:transparent;--nm-bs:solid;--nm-num:#6fc7cf;
+    --jy:#6aa6ff;--jy-bg:#1f3a6b;--jy-txt:#dbe8ff;--by:#ffa24d;--by-bg:#5a3410;--by-txt:#ffe0bf;--rest:#6b7380}
+  html.dark .th2{--g-bg:#0e0e10;--c-bg:#1e1e21;--c-num:#f2f2f7;--c-we:#ff9f6b;--c-today:#ffffff;
+    --nm-bg:transparent;--nm-bd:#44444c;--nm-bs:dashed;--nm-num:#7c7c85;
+    --jy:#a9c8ff;--jy-bg:#2f6fe4;--jy-txt:#ffffff;--by:#ffcf9c;--by-bg:#e2761a;--by-txt:#ffffff;--rest:#62626a}
+  html.dark .th3{--g-bg:#1a1714;--c-bg:#27221d;--c-num:#eadfcd;--c-we:#e9a46a;--c-today:#f2c46d;
+    --nm-bg:#1d2620;--nm-bd:transparent;--nm-bs:solid;--nm-num:#a3c9a8;
+    --jy:#7fa8e8;--jy-bg:#2a3d5c;--jy-txt:#d3e2ff;--by:#e8a15c;--by-bg:#5c3b1c;--by-txt:#ffdcb2;--rest:#857a6b}
   .nm-pick{margin-left:auto;display:inline-flex;align-items:center;gap:3px;color:var(--muted)}
   .nm-btn{border:1px solid var(--line);background:var(--card);color:var(--sub);border-radius:3px;padding:1px 7px;font-size:11.5px;font-weight:700;cursor:pointer;font-family:inherit}
   .nm-btn.on{background:var(--text);color:var(--card);border-color:var(--text)}
@@ -390,7 +406,7 @@
 // 資料在找牙套網頁同一個 Google 程式（?api=1&z=…）；網址 z= 決定身分（謝醫師／紫弦）。GitHub 只放這個外殼，不放資料。
 // 改這個檔要改 VER（手機會自動換新版）。
 const API = 'https://script.google.com/macros/s/AKfycby8MsLEAkGO_SRgHMQFzlC0l-1leYhMgbVq7SzHGZt1dJY9hLu-wJzJ3oZNEySo6T2V/exec';
-const VER = '2026-12-19c';
+const VER = '2026-12-19d';
 const SAVE = 'zxData';
 let KEY = new URLSearchParams(location.search).get('z') || '';
 try { if (KEY) localStorage.setItem('zxKey', KEY); else KEY = localStorage.getItem('zxKey') || ''; } catch (e) {}
@@ -423,7 +439,7 @@ let MONTHS = [];
 const pad = n => String(n).padStart(2, '0');
 const td = new Date();
 const TODAY = `${td.getFullYear()}-${pad(td.getMonth()+1)}-${pad(td.getDate())}`;
-let nmColor = (() => { try { return localStorage.getItem('zxNm') || 'B'; } catch (e) { return 'B'; } })();
+let nmColor = (() => { try { return localStorage.getItem('zxTheme') || '1'; } catch (e) { return '1'; } })();
 let calMode = 'grid', monthIdx = 0, selectedDate = TODAY;
 let stockLoc = '君悅', customItemText = '', draftClinic = '君悅', draftText = '', replyOpenId = null;
 
@@ -546,7 +562,7 @@ function renderCalendarBlock() {
     for (let i = 0; i < offset; i++) cells += '<div class="cell empty"></div>';
     const cellOf = (yy, mm, d, next) => {
       const ds = `${yy}-${pad(mm)}-${pad(d)}`, wd = new Date(yy, mm - 1, d).getDay(), info = dayInfo(ds), off = eveOff(ds);
-      let cls = 'cell' + (!info ? ' off' : '') + (next ? ' nextm' : '') + (ds === TODAY ? ' today' : '') + (ds === selectedDate ? ' selected' : '') + (ds < TODAY ? ' past' : '');
+      let cls = 'cell' + (!info ? ' off' : '') + (next ? ' nextm' : '') + (wd === 0 || wd === 6 ? ' we' : '') + (ds === TODAY ? ' today' : '') + (ds === selectedDate ? ' selected' : '') + (ds < TODAY ? ' past' : '');
       let inner = `<div class="c-num">${next && d === 1 ? mm + '/1' : d}</div>`;
       if (info) {
         const am = info.shifts.find(s => s.session === '上午') || null, pm = info.shifts.find(s => s.session === '下午') || null, ev = info.shifts.filter(s => s.session === '晚上');
@@ -584,7 +600,7 @@ function renderCalendarBlock() {
       }).join('');
       panelHtml = `<div class="day-panel"><div class="dp-head"><div class="dp-date">${fmtDate(selectedDate)}</div><div class="dp-hint">班表由系統同步（唯讀）</div></div><div class="shift-btns">${rows}</div></div>`;
     }
-    bodyHtml = `<div class="cal-grid nm${nmColor}">${cells}</div>${panelHtml}`;
+    bodyHtml = `<div class="cal-grid">${cells}</div>${panelHtml}`;
   } else {
     let rows = '';
     for (let d = 1; d <= totalDays; d++) {
@@ -619,7 +635,7 @@ function renderCalendarBlock() {
       </div>`).join('')
     : `<div class="none">近期紫弦沒有請假</div>`;
   return `
-    <div class="box box-cal">
+    <div class="box box-cal th th${nmColor}">
       <div class="hd"><span>${canReportLeave ? '謝醫師班表・請假' : '謝醫師班表・紫弦請假狀態'}</span>
         <div class="cal-mode-wrap"><button class="cal-mode-btn ${calMode==='grid'?'on':''}" data-cal-mode="grid">月曆</button><button class="cal-mode-btn ${calMode==='list'?'on':''}" data-cal-mode="list">列表</button></div></div>
       <div class="cal-bar">
@@ -632,7 +648,7 @@ function renderCalendarBlock() {
         <span class="lg"><span class="dot" style="background:var(--by)"></span>柏亞</span>
         <span class="lg"><span class="dot" style="background:var(--red)"></span>紫弦請假</span>
         <span class="lg" style="color:var(--muted)">（上行早／下行午・晚）</span>
-        ${calMode === 'grid' ? `<span class="nm-pick">下月顏色 ${['A','B','C'].map(k => `<button class="nm-btn ${nmColor===k?'on':''}" data-nm="${k}">${k}</button>`).join('')}</span>` : ''}
+        ${calMode === 'grid' ? `<span class="nm-pick">月曆配色 ${['1','2','3'].map(k => `<button class="nm-btn ${nmColor===k?'on':''}" data-nm="${k}">${k}</button>`).join('')}</span>` : ''}
       </div>
       ${bodyHtml}
       <div class="sec-hd"><span>紫弦已回報不能上班</span><span>${sortedLeaves.length} 筆</span></div>
@@ -700,7 +716,7 @@ if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').match
 document.getElementById('app').addEventListener('click', ev => {
   const t = ev.target;
   if (!data || data.err) return;
-  const nb = t.closest('[data-nm]'); if (nb) { nmColor = nb.dataset.nm; try { localStorage.setItem('zxNm', nmColor); } catch (e) {} render(); return; }
+  const nb = t.closest('[data-nm]'); if (nb) { nmColor = nb.dataset.nm; try { localStorage.setItem('zxTheme', nmColor); } catch (e) {} render(); return; }
   const cm = t.closest('[data-cal-mode]'); if (cm) { calMode = cm.dataset.calMode; render(); return; }
   const sl = t.closest('[data-stock-loc]'); if (sl) { stockLoc = sl.dataset.stockLoc; render(); return; }
   const tp = t.closest('[data-toggle-preset]');
